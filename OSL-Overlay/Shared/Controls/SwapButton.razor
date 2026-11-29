@@ -1,0 +1,40 @@
+@* ---------------- Button that swaps the blue and red sides (teams, best of...).
+     A blue dot and a red dot around the arrows tell what it does; the arrows turn at each click. ---------------- *@
+<MudTooltip Text="@(Tooltip ?? Text)">
+    <MudButton Variant="Variant.Outlined"
+               Color="Color.Default"
+               OnClick="Click"
+               aria-label="@Text"
+               Style="text-transform:none; border-radius:999px; padding:4px 18px;">
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+            <span style="@DotStyle(TeamColors.Blue)"></span>
+            <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" Size="Size.Small" Style="@IconStyle" />
+            <span style="@DotStyle(TeamColors.Red)"></span>
+            <span style="margin-left:4px;">@Text</span>
+        </span>
+    </MudButton>
+</MudTooltip>
+
+@code {
+    /// <summary>Text written in the button (e.g. "Swap teams").</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "Swap";
+
+    /// <summary>Longer explanation shown when the mouse stays on the button. By default the text of the button.</summary>
+    [Parameter] public string? Tooltip { get; set; }
+
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    // Total turn of the arrows : +180 degrees at each click
+    private int _turn;
+
+    private string IconStyle => $"transition: transform 0.4s ease-in-out; transform: rotate({_turn}deg);";
+
+    private static string DotStyle(string color) =>
+        $"width:10px; height:10px; flex:none; border-radius:50%; background:{color};";
+
+    private async Task Click()
+    {
+        _turn += 180;
+        await OnClick.InvokeAsync();
+    }
+}

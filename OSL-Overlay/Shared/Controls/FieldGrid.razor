@@ -1,0 +1,14 @@
+@* ---------------- List of settings: one line per setting, two columns when the room allows it ---------------- *@
+<div class="@Class" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); column-gap:28px; align-items:start;">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>Not used any more: the settings are drawn as lines. Kept so the pages that set it still compile.</summary>
+    [Parameter] public int MinWidth { get; set; }
+
+    /// <summary>Extra css classes, e.g. a margin ("mt-2").</summary>
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

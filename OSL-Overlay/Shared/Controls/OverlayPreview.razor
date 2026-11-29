@@ -1,0 +1,60 @@
+@* ---------------- Live preview of an overlay: the real page, shown in a reduced frame.
+     The top of the overlay can be cut when nothing is drawn there (CropTop). ---------------- *@
+<div class="op-host">
+    <div class="op-bar">
+        <MudText Typo="Typo.body2" Color="Color.Primary">@Caption</MudText>
+        <span>
+            <MudTooltip Text="Reload the preview">
+                <MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" OnClick="Reload" />
+            </MudTooltip>
+            <MudTooltip Text="Open the overlay in a new tab">
+                <MudIconButton Icon="@Icons.Material.Filled.OpenInNew" Size="Size.Small" Href="@Url" Target="_blank" />
+            </MudTooltip>
+        </span>
+    </div>
+
+    <div class="op-preview"
+         data-w="@Width"
+         data-h="@Height"
+         data-crop="@CropTop"
+         data-max-height="@MaxHeight"
+         data-max-height-wide="@(MaxHeightWide ?? MaxHeight)"
+         style="@($"--w:{Width}px; --h:{Height}px; --crop:{CropTop}px;")">
+        <iframe @key="FrameKey" class="op-frame" src="@Url" title="Overlay preview"></iframe>
+    </div>
+</div>
+
+<style>
+    .op-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .op-preview { position: relative; width: calc(var(--w) * var(--s, 0.1)); height: calc((var(--h) - var(--crop)) * var(--s, 0.1)); overflow: hidden; border: 1px solid var(--mud-palette-lines-default); border-radius: 8px; background: repeating-conic-gradient(#262626 0% 25%, #1b1b1b 0% 50%) 0 0 / 20px 20px; }
+    .op-frame { position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); border: 0; transform-origin: 0 0; transform: scale(var(--s, 0.1)) translateY(calc(var(--crop) * -1)); pointer-events: none; }
+</style>
+
+@code {
+    private int _key;
+
+    /// <summary>Address of the overlay (e.g. "endgame/view1").</summary>
+    [Parameter, EditorRequired] public string Url { get; set; } = string.Empty;
+
+    /// <summary>Real size of the overlay in pixels; the preview is a reduced copy of it.</summary>
+    [Parameter] public int Width { get; set; } = 1920;
+
+    [Parameter] public int Height { get; set; } = 1080;
+
+    /// <summary>Height, in pixels of the real overlay, cut at the top of the preview (nothing is drawn there).</summary>
+    [Parameter] public int CropTop { get; set; }
+
+    /// <summary>Highest height of the preview on screen, in pixels (on a phone when MaxHeightWide is set).</summary>
+    [Parameter] public int MaxHeight { get; set; } = 700;
+
+    /// <summary>Highest height of the preview on a computer, in pixels. By default the same as MaxHeight.</summary>
+    [Parameter] public int? MaxHeightWide { get; set; }
+
+    [Parameter] public string Caption { get; set; } = "Live preview of the overlay";
+
+    // The frame is created again when the address changes (a new match or team) or when the user reloads:
+    // changing only the src of an existing frame does not always load the new page.
+    private string FrameKey => $"{Url}#{_key}";
+
+    private void Reload() => _key++;
+}

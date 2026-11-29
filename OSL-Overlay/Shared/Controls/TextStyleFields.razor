@@ -1,0 +1,62 @@
+
+@* ---------------- The settings of one text: content, font, color (and background / border when the overlay uses them) ---------------- *@
+@if (EditContent)
+{
+    <StyleFieldEditor Label="@($"{Label} text")"
+                      Type="text"
+                      Value="@Text.Txt"
+                      ValueChanged="v => Update(() => Text.Txt = v)"
+                      BorderColor="@Accent" />
+}
+<StyleFieldEditor Label="@($"{Label} font")"
+                  Type="font"
+                  Value="@Text.Font"
+                  ValueChanged="v => Update(() => Text.Font = v)"
+                  BorderColor="@Accent" />
+<StyleFieldEditor Label="@($"{Label} color")"
+                  Type="color"
+                  Value="@Text.Color"
+                  ValueChanged="v => Update(() => Text.Color = v)"
+                  BorderColor="@Accent" />
+@if (EditBackground)
+{
+    <StyleFieldEditor Label="@($"{Label} background")"
+                      Type="background"
+                      Value="@Text.Background"
+                      ValueChanged="v => Update(() => Text.Background = v)"
+                      BorderColor="@Accent" />
+}
+@if (EditBorder)
+{
+    <StyleFieldEditor Label="@($"{Label} border")"
+                      Type="border"
+                      Value="@Text.Border"
+                      ValueChanged="v => Update(() => Text.Border = v)"
+                      BorderColor="@Accent" />
+}
+
+@code {
+    [Parameter, EditorRequired] public Text Text { get; set; } = default!;
+
+    /// <summary>Start of every field name (e.g. "Title" gives "Title font").</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>Let the user change the words themselves.</summary>
+    [Parameter] public bool EditContent { get; set; }
+
+    [Parameter] public bool EditBackground { get; set; }
+
+    [Parameter] public bool EditBorder { get; set; }
+
+    /// <summary>Color of the left border of the fields (a side of <see cref="TeamColors"/>).</summary>
+    [Parameter] public string Accent { get; set; } = "#010A13";
+
+    /// <summary>Raised after each change so the page can refresh the overlay.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private void Update(Action set)
+    {
+        set();
+        _ = Changed.InvokeAsync();
+    }
+}

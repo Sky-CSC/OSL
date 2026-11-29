@@ -1,0 +1,18 @@
+@* ---------------- Blue team on the left, red team on the right. The content is written once and receives the side (0 = blue, 1 = red). ---------------- *@
+<MudGrid Spacing="3">
+    @for (int i = 0; i < 2; i++)
+    {
+        int side = i;
+        <MudItem xs="12" lg="6">
+            <MudPaper Outlined="true" Class="pa-3" Style="@($"border-left: 5px solid {TeamColors.Of(side)}; height:100%;")">
+                <MudText Typo="Typo.subtitle1" Class="mb-2" Style="@($"color:{TeamColors.Of(side)};")"><b>@(side == 0 ? "Blue team" : "Red team")</b></MudText>
+                @ChildContent?.Invoke(side)
+            </MudPaper>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    /// <summary>Fields of one side. The value is the side: 0 = blue, 1 = red (see <see cref="TeamColors"/>).</summary>
+    [Parameter, EditorRequired] public RenderFragment<int>? ChildContent { get; set; }
+}

@@ -1,0 +1,23 @@
+@* ---------------- A block of a Customize page: one anchor (used by the menu), a title, a short explanation, the fields ---------------- *@
+<div id="@Id" class="osl-anchor">
+    <SectionCard Title="@Title" Caption="@Caption" Accent="@Accent" Actions="@Actions">
+        @ChildContent
+    </SectionCard>
+</div>
+
+@code {
+    /// <summary>Anchor of the block, same value as the menu link (e.g. "pick-blink").</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>What the user changes in this block, in plain words.</summary>
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public string Accent { get; set; } = "var(--mud-palette-primary)";
+
+    /// <summary>Buttons shown on the right of the title.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

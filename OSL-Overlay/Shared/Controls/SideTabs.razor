@@ -1,0 +1,34 @@
+@* ---------------- Blue / Red switch: only the chosen side is drawn. The content is written once and receives the side (0 = blue, 1 = red). ---------------- *@
+<div class="cw-sides">
+    @for (int i = 0; i < 2; i++)
+    {
+        int side = i;
+        <button type="button"
+                class="cw-side-btn @(side == Current ? "cw-side-on" : "")"
+                style="@($"--accent:{TeamColors.Of(side)};")"
+                @onclick="() => Choose(side)">
+            @(side == 0 ? "Blue team" : "Red team")
+        </button>
+    }
+</div>
+
+<MudPaper Outlined="true" Class="pa-3" Style="@($"border-left: 5px solid {TeamColors.Of(Current)};")">
+    @ChildContent?.Invoke(Current)
+</MudPaper>
+
+@code {
+    [CascadingParameter] public CustomizeWorkspace? Workspace { get; set; }
+
+    /// <summary>Fields of one side. The value is the side: 0 = blue, 1 = red (see <see cref="TeamColors"/>).</summary>
+    [Parameter, EditorRequired] public RenderFragment<int>? ChildContent { get; set; }
+
+    private int _side;
+
+    private int Current => Workspace?.Side ?? _side;
+
+    private void Choose(int side)
+    {
+        _side = side;
+        Workspace?.SetSide(side);
+    }
+}

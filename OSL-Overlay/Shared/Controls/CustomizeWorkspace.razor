@@ -1,0 +1,137 @@
+@* ---------------- Customize page.
+     Computer : categories | settings of the chosen category | live preview of the overlay (on the right).
+     Phone    : categories, then the preview, then the settings. ---------------- *@
+<CascadingValue Value="this" IsFixed="true">
+    <div class="cw @(string.IsNullOrEmpty(CurrentPreviewUrl) ? "cw-nopreview" : "")">
+        <aside class="cw-side">
+            <MudTextField @bind-Value="Filter"
+                          Immediate="true"
+                          Clearable="true"
+                          Placeholder="Search a setting"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Class="mb-2" />
+            <nav class="cw-nav">
+                @foreach (var group in VisibleGroups)
+                {
+                    var current = group;
+                    <button type="button" class="cw-item @(current == Selected ? "cw-item-on" : "")" @onclick="() => Select(current)">
+                        <MudIcon Icon="@current.Icon" Size="Size.Small" />
+                        <span>@current.Title</span>
+                    </button>
+                }
+                @if (!VisibleGroups.Any())
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="pa-2">No setting matches.</MudText>
+                }
+            </nav>
+        </aside>
+
+        @if (!string.IsNullOrEmpty(CurrentPreviewUrl))
+        {
+            <div class="cw-previewwrap">
+                <OverlayPreview Url="@CurrentPreviewUrl"
+                                Width="@PreviewWidth"
+                                Height="@PreviewHeight"
+                                CropTop="@PreviewCropTop"
+                                MaxHeight="@PreviewMaxHeight"
+                                MaxHeightWide="@PreviewMaxHeightWide" />
+            </div>
+        }
+
+        <MudPaper Outlined="true" Class="cw-panel pa-4">
+            @ChildContent
+        </MudPaper>
+    </div>
+</CascadingValue>
+
+<style>
+    /* Phone (default): one column, in this order : categories, preview, settings */
+    .cw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+    .cw-nav { display: flex; flex-direction: row; flex-wrap: wrap; gap: 2px; }
+    .cw-item { display: flex; align-items: center; gap: 10px; width: auto; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--mud-palette-text-primary); font: inherit; text-align: left; cursor: pointer; }
+    .cw-item:hover { background: var(--mud-palette-action-default-hover); }
+    .cw-item-on, .cw-item-on:hover { background: var(--mud-palette-primary); color: var(--mud-palette-primary-text); }
+    .cw-previewwrap { position: sticky; top: 64px; z-index: 5; padding: 8px 0; background: var(--mud-palette-background); }
+    .cw-panel { min-width: 0; }
+    .cw-sides { display: flex; margin-bottom: 12px; }
+    .cw-side-btn { padding: 6px 20px; border: 1px solid var(--mud-palette-lines-default); background: transparent; color: var(--mud-palette-text-primary); font: inherit; cursor: pointer; }
+    .cw-side-btn:first-child { border-radius: 8px 0 0 8px; }
+    .cw-side-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+    .cw-side-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Computer: categories on the left, settings in the middle, preview on the right */
+    @@media (min-width: 961px) {
+        .cw { grid-template-columns: 220px minmax(0, 6fr) minmax(0, 5fr); grid-template-areas: "nav panel preview"; }
+        .cw.cw-nopreview { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: "nav panel"; }
+        .cw-side { grid-area: nav; position: sticky; top: 72px; }
+        .cw-nav { flex-direction: column; flex-wrap: nowrap; }
+        .cw-item { width: 100%; }
+        .cw-panel { grid-area: panel; }
+        .cw-previewwrap { grid-area: preview; top: 72px; padding-top: 0; background: transparent; }
+    }
+</style>
+
+@code {
+    private readonly List<CustomizeGroup> _groups = [];
+
+    /// <summary>
+    /// Address of the overlay shown in the preview (e.g. "champselect/view1"). Empty = no preview.
+    /// A group can show another overlay (see CustomizeGroup.PreviewUrl). "{side}" is replaced by the side chosen: 0 = blue, 1 = red.
+    /// </summary>
+    [Parameter] public string? PreviewUrl { get; set; }
+
+    /// <summary>Real size of the overlay in pixels; the preview is a reduced copy of it.</summary>
+    [Parameter] public int PreviewWidth { get; set; } = 1920;
+
+    [Parameter] public int PreviewHeight { get; set; } = 1080;
+
+    /// <summary>Height, in pixels of the real overlay, cut at the top of the preview (nothing is drawn there).</summary>
+    [Parameter] public int PreviewCropTop { get; set; }
+
+    /// <summary>Highest height of the preview on a phone (preview above the settings), in pixels.</summary>
+    [Parameter] public int PreviewMaxHeight { get; set; } = 300;
+
+    /// <summary>Highest height of the preview on a computer (preview beside the settings), in pixels.</summary>
+    [Parameter] public int PreviewMaxHeightWide { get; set; } = 560;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    public string Filter { get; set; } = string.Empty;
+
+    public CustomizeGroup? Selected { get; private set; }
+
+    /// <summary>Side chosen in the groups that have a blue and a red part: 0 = blue, 1 = red. Kept when the user changes group.</summary>
+    public int Side { get; private set; }
+
+    private string? CurrentPreviewUrl =>
+        (!string.IsNullOrEmpty(Selected?.PreviewUrl) ? Selected.PreviewUrl : PreviewUrl)?.Replace("{side}", Side.ToString());
+
+    private IEnumerable<CustomizeGroup> VisibleGroups =>
+        string.IsNullOrWhiteSpace(Filter) ? _groups : _groups.Where(g => g.Matches(Filter));
+
+    internal void Register(CustomizeGroup group)
+    {
+        _groups.Add(group);
+        Selected ??= group;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    internal void Unregister(CustomizeGroup group)
+    {
+        _groups.Remove(group);
+        if (Selected == group)
+            Selected = _groups.FirstOrDefault();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Select(CustomizeGroup group) => Selected = group;
+
+    public void SetSide(int side)
+    {
+        Side = side;
+        StateHasChanged();
+    }
+}

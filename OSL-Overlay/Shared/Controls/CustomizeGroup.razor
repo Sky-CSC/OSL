@@ -1,0 +1,38 @@
+@implements IDisposable
+
+@* ---------------- One group of settings of a CustomizeWorkspace. Only the chosen group is drawn. ---------------- *@
+@if (Workspace?.Selected == this)
+{
+    <MudText Typo="Typo.h6">@Title</MudText>
+    @if (!string.IsNullOrEmpty(Caption))
+    {
+        <MudText Typo="Typo.body2" Color="Color.Primary" Class="mb-4">@Caption</MudText>
+    }
+    @ChildContent
+}
+
+@code {
+    [CascadingParameter] public CustomizeWorkspace? Workspace { get; set; }
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>What the user changes in this group, in plain words.</summary>
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public string Icon { get; set; } = Icons.Material.Filled.Tune;
+
+    /// <summary>Overlay shown in the preview when this group is chosen (otherwise the one of the workspace). "{side}" = side chosen.</summary>
+    [Parameter] public string? PreviewUrl { get; set; }
+
+    /// <summary>Other words that find this group in the search box.</summary>
+    [Parameter] public string? Keywords { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() => Workspace?.Register(this);
+
+    public void Dispose() => Workspace?.Unregister(this);
+
+    internal bool Matches(string filter) =>
+        $"{Title} {Caption} {Keywords}".Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
+}
