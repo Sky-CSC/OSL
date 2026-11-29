@@ -40,6 +40,8 @@ set "ZIP_SERVER=0"
 set "ZIP_OVERLAY_WINDOWS=0"
 set "ZIP_OVERLAY_LINUX=0"
 
+color 0F
+
 echo.
 echo ========================================================
 echo.
@@ -724,7 +726,7 @@ echo.
 
 pause
 
-color 0B
+color 0F
 
 goto MAIN_MENU
 
