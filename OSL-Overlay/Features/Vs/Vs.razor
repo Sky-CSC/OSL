@@ -1,0 +1,14 @@
+@using OSL_Overlay.Features.Vs.Data
+@inherits OverlayView
+@inject VsDataService VsService
+
+@* ---------------- VS managament ---------------- *@
+<SectionCard Title="VS" Caption="Changes are shown on the overlays immediately.">
+    <MudTextField T="string" Label="VS text" Placeholder="VS" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                  Style="max-width:200px;"
+                  Value="@VsService.Data.Text" ValueChanged="v => VsService.UpdateText(v)" />
+</SectionCard>
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [VsService];
+}
