@@ -1,0 +1,62 @@
+@* ---------------- Team: logo, name, tag and best of (shared by the champion select and the end of game) ---------------- *@
+<div class="team @Class">
+    @if (ShowLogo)
+    {
+        <Image Class="team-logo" Img="@(new OSL_Overlay.Shared.Models.Image(Logo))" />
+    }
+    @if (ShowName)
+    {
+        <Txt Class="team-name" Text="@Name" />
+    }
+    @if (ShowTag)
+    {
+        <Txt Class="team-tag" Text="@Tag" />
+    }
+    @if (ShowBo)
+    {
+        <BoGraphicSlot Class="bo-graphic" Bo="@Bo" />
+    }
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    [Parameter] public bool ShowLogo { get; set; } = true;
+
+    /// <summary>Path of the logo.</summary>
+    [Parameter] public string Logo { get; set; } = string.Empty;
+
+    [Parameter] public bool ShowName { get; set; } = false;
+
+    /// <summary>Name of the team, with its style.</summary>
+    [Parameter] public OSL_Overlay.Shared.Models.Text Name { get; set; } = new();
+
+    [Parameter] public bool ShowTag { get; set; } = true;
+
+    /// <summary>Tag of the team, with its style.</summary>
+    [Parameter] public OSL_Overlay.Shared.Models.Text Tag { get; set; } = new();
+
+    /// <summary>Show the games won and still to play.</summary>
+    [Parameter] public bool ShowBo { get; set; } = false;
+
+    /// <summary>Number of games to win the best of.</summary>
+    [Parameter] public int BoGames { get; set; }
+
+    /// <summary>Number of games already won.</summary>
+    [Parameter] public int BoWins { get; set; }
+
+    [Parameter] public string WinBackground { get; set; } = string.Empty;
+    [Parameter] public string WinBorder { get; set; } = string.Empty;
+    [Parameter] public string UndefBackground { get; set; } = string.Empty;
+    [Parameter] public string UndefBorder { get; set; } = string.Empty;
+
+    /// <summary>Best of as the BoGraphicSlot expects it.</summary>
+    private BoGraphic Bo => new()
+    {
+        Show = ShowBo,
+        NbMatchForWin = BoGames,
+        NbWin = BoWins,
+        Win = new OSL_Overlay.Shared.Models.Text(WinBackground, WinBorder),
+        Undef = new OSL_Overlay.Shared.Models.Text(UndefBackground, UndefBorder)
+    };
+}
