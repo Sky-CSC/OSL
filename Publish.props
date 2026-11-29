@@ -1,0 +1,17 @@
+<Project>
+
+  <!-- Options used to publish the two applications (OSL-Server and OSL-Overlay): imported by their project file. -->
+  <PropertyGroup>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+
+    <!--<DebugType>none</DebugType>-->
+    <!--<DebugSymbols>false</DebugSymbols>-->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+</Project>

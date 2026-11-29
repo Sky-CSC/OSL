@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- Applies to every project of the solution. -->
+
+  <!-- Version of the applications and libraries: change it only in Version.props -->
+  <Import Project="Version.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
