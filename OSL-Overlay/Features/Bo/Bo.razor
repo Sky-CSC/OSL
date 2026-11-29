@@ -1,0 +1,33 @@
+@using OSL_Overlay.Features.Bo.Data
+@inherits OverlayView
+@inject BoDataService BoService
+
+@* ---------------- Best of managament ---------------- *@
+<SectionCard Title="Best Of" Caption="Score of the series. The overlays are updated when you click Apply.">
+    <Actions>
+        <SwapButton Text="Swap Bo"
+                    Tooltip="Swap the blue and the red score in the overlays"
+                    OnClick="@BoService.SwapBo" />
+    </Actions>
+    <ChildContent>
+        <MudGrid Spacing="3">
+            @* ---------------- Blue bo, then red bo ---------------- *@
+            @foreach (TeamSide side in Sides)
+            {
+                <MudItem xs="12" lg="6" id="@side.AnchorId()" Class="osl-anchor">
+                    <BoSideEditor Title="@side.Title()"
+                                  Accent="@TeamColors.Of(side)"
+                                  Info="@BoService.GetInfo(side)"
+                                  OnApply="() => BoService.Apply(side)"
+                                  OnReset="() => BoService.Reset(side)" />
+                </MudItem>
+            }
+        </MudGrid>
+    </ChildContent>
+</SectionCard>
+
+@code {
+    private static readonly TeamSide[] Sides = Enum.GetValues<TeamSide>();
+
+    protected override IEnumerable<IChangeNotifier> Sources => [BoService];
+}

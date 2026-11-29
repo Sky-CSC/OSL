@@ -1,0 +1,34 @@
+@using OSL_Overlay.Features.Bo.Data
+
+@* ---------------- Best of of one side (used for the blue and the red team) ---------------- *@
+<MudPaper Outlined="true" Class="pa-3" Style="@($"border-left: 5px solid {Accent};")">
+    <MudText Typo="Typo.subtitle1" Style="@($"color:{Accent};")"><b>@Title</b></MudText>
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mt-2">
+        <MudTextField T="string" Label="Text" Variant="Variant.Outlined" Margin="Margin.Dense"
+                      Immediate="true" @bind-Value="Info.Text" />
+
+        <MudNumericField T="int" Label="Games" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Min="0" Max="5" Style="width:100px;" @bind-Value="Info.NbGames" />
+
+        <MudNumericField T="int" Label="Won" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Min="0" Max="5" Style="width:100px;"
+                         Error="@(Info.Win > Info.NbGames)"
+                         ErrorText="More than the games"
+                         @bind-Value="Info.Win" />
+
+        <MudButton OnClick="OnApply" Variant="Variant.Filled" Color="Color.Success">Apply</MudButton>
+        <MudButton OnClick="OnReset" Variant="Variant.Outlined" Color="Color.Error">Reset</MudButton>
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Accent { get; set; } = TeamColors.Blue;
+    [Parameter, EditorRequired] public BoInfo Info { get; set; } = default!;
+
+    /// <summary>Send the best of to the overlays.</summary>
+    [Parameter] public EventCallback OnApply { get; set; }
+
+    /// <summary>Empty the best of and send it to the overlays.</summary>
+    [Parameter] public EventCallback OnReset { get; set; }
+}
