@@ -1,0 +1,32 @@
+@page "/champselect/config"
+
+<PageTitle>OSL-Overlay - ChampSelect</PageTitle>
+
+<PageHeader Title="Champ Select" Subtitle="Current bans and picks." />
+
+@* ---------------- View1 link ---------------- *@
+<SectionCard Title="Overlay links" Caption="Add these addresses in your cast software.">
+    <OverlayLink Title="Champ Select view 1" Path="champselect/view1" />
+    <MudButton Href="champselect/view1/customize" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">Customize the view</MudButton>
+
+    <OverlayLink Title="Champ Select view 2" Path="champselect/view2" />
+    <MudButton Href="champselect/view2/customize" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">Customize the view</MudButton>
+
+    <OverlayLink Title="Champ Select view 3" Path="champselect/view3" />
+    <MudButton Href="champselect/view3/customize" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">Customize the view</MudButton>
+</SectionCard>
+
+@* ---------------- Preview: the real overlay, without its empty top (bans start at 1395 px of 2160) ---------------- *@
+<SectionCard Title="Preview view 1" Caption="Current state of the champion select.">
+    <OverlayPreview Url="champselect/view1" Width="3840" Height="2160" CropTop="1380" />
+</SectionCard>
+
+@* ---------------- Preview view 2: the bar starts at 1330 px of 2160 ---------------- *@
+<SectionCard Title="Preview view 2" Caption="Current state of the champion select.">
+    <OverlayPreview Url="champselect/view2" Width="3840" Height="2160" CropTop="1320" />
+</SectionCard>
+
+@* ---------------- Preview view 3: the bar starts at 1586 px of 2160 ---------------- *@
+<SectionCard Title="Preview view 3" Caption="Current state of the champion select.">
+    <OverlayPreview Url="champselect/view3" Width="3840" Height="2160" CropTop="1576" />
+</SectionCard>

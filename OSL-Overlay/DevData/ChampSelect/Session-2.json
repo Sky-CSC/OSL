@@ -1,0 +1,608 @@
+{
+    "id": "b9c9b54e-cdb5-46ad-8aa6-343222c06dbc",
+    "gameId": 8011769126,
+    "queueId": 3130,
+    "timer": {
+      "adjustedTimeLeftInPhase": 30000,
+      "totalTimeInPhase": 30000,
+      "phase": "BAN_PICK",
+      "isInfinite": false,
+      "internalNowInEpochMs": 1791833774105
+    },
+    "chatDetails": {
+      "multiUserChatId": "",
+      "multiUserChatPassword": "",
+      "mucJwtDto": {
+        "jwt": "",
+        "channelClaim": "",
+        "domain": "",
+        "targetRegion": ""
+      }
+    },
+    "myTeam": [
+      {
+        "cellId": 0,
+        "championId": 110,
+        "selectedSkinId": 110002,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 1,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 27550955,
+        "gameName": "Boubouzaro",
+        "tagLine": "OUIN",
+        "puuid": "364bc3dd-e6b5-5e9e-bad1-07a29a3ae96c",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 1,
+        "championId": 36,
+        "selectedSkinId": 36015,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 1,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 124387127,
+        "gameName": "Cøchon Cøchonne",
+        "tagLine": "ETOUI",
+        "puuid": "e1360596-4765-593c-a477-02a6297ebf4e",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 2,
+        "championId": 134,
+        "selectedSkinId": 134000,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 1,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 2907454650574208,
+        "gameName": "Cilianooo",
+        "tagLine": "FTWv2",
+        "puuid": "31e28cd8-deb1-537b-820d-069dec76b9be",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 3,
+        "championId": 0,
+        "selectedSkinId": 0,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 1,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 63541189,
+        "gameName": "KC NEXT ADCHAUVE",
+        "tagLine": "KCORP",
+        "puuid": "37c786ba-ff7d-500b-9072-8f1822cd1c19",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 4,
+        "championId": 0,
+        "selectedSkinId": 0,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 1,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 120473809,
+        "gameName": "Sumwo",
+        "tagLine": "EUW",
+        "puuid": "f5fcfbc5-ef55-59ed-bbd2-4d0c0bf53af6",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      }
+    ],
+    "theirTeam": [
+      {
+        "cellId": 5,
+        "championId": 34,
+        "selectedSkinId": 34001,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 2,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 37808739,
+        "gameName": "Fire Spirit",
+        "tagLine": "Yan",
+        "puuid": "20d04939-51c6-5317-b628-8dc548f3aa2f",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 6,
+        "championId": 103,
+        "selectedSkinId": 103062,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 2,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 24387636,
+        "gameName": "Cyrenos",
+        "tagLine": "2old",
+        "puuid": "3ef7d354-9ed5-55d4-b517-ee8bee6ea9b0",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 7,
+        "championId": 0,
+        "selectedSkinId": 0,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 2,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 50628092,
+        "gameName": "Djeyam",
+        "tagLine": "Paint",
+        "puuid": "3cf09ad2-d6fa-5cba-90cf-27ab68a0a98d",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 8,
+        "championId": 0,
+        "selectedSkinId": 0,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 2,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 58108065,
+        "gameName": "PoroKamï",
+        "tagLine": "KLED",
+        "puuid": "84c8f80b-16ce-567c-9afb-1aae10e05437",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      },
+      {
+        "cellId": 9,
+        "championId": 0,
+        "selectedSkinId": 0,
+        "wardSkinId": -1,
+        "spell1Id": 0,
+        "spell2Id": 0,
+        "team": 2,
+        "assignedPosition": "",
+        "championPickIntent": 0,
+        "playerType": "",
+        "summonerId": 51832610,
+        "gameName": "DjeTeaZ",
+        "tagLine": "DOG",
+        "puuid": "49b88515-b32a-55dc-99b1-ac2bf56ad81b",
+        "isHumanoid": false,
+        "nameVisibilityType": "VISIBLE",
+        "playerAlias": "",
+        "obfuscatedSummonerId": 0,
+        "obfuscatedPuuid": "",
+        "internalName": "",
+        "pickMode": 0,
+        "pickTurn": 0
+      }
+    ],
+    "trades": [],
+    "pickOrderSwaps": [],
+    "positionSwaps": [],
+    "actions": [
+      [
+        {
+          "id": 104,
+          "actorCellId": -1,
+          "championId": 0,
+          "type": "phase_transition",
+          "completed": true,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "actorCellId": 0,
+          "championId": 893,
+          "type": "ban",
+          "completed": true,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "actorCellId": 5,
+          "championId": 143,
+          "type": "ban",
+          "completed": true,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 2,
+          "actorCellId": 1,
+          "championId": -1,
+          "type": "ban",
+          "completed": true,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 3,
+          "actorCellId": 6,
+          "championId": 427,
+          "type": "ban",
+          "completed": true,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 4,
+          "actorCellId": 2,
+          "championId": 21,
+          "type": "ban",
+          "completed": true,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 5,
+          "actorCellId": 7,
+          "championId": 432,
+          "type": "ban",
+          "completed": true,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 105,
+          "actorCellId": -1,
+          "championId": 0,
+          "type": "phase_transition",
+          "completed": true,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 6,
+          "actorCellId": 0,
+          "championId": 110,
+          "type": "pick",
+          "completed": true,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 7,
+          "actorCellId": 5,
+          "championId": 34,
+          "type": "pick",
+          "completed": true,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 8,
+          "actorCellId": 6,
+          "championId": 103,
+          "type": "pick",
+          "completed": true,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 9,
+          "actorCellId": 1,
+          "championId": 36,
+          "type": "pick",
+          "completed": true,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 10,
+          "actorCellId": 2,
+          "championId": 134,
+          "type": "pick",
+          "completed": true,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 11,
+          "actorCellId": 7,
+          "championId": 0,
+          "type": "pick",
+          "completed": false,
+          "isAllyAction": false,
+          "isInProgress": true,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 106,
+          "actorCellId": -1,
+          "championId": 0,
+          "type": "phase_transition",
+          "completed": false,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 12,
+          "actorCellId": 8,
+          "championId": 0,
+          "type": "ban",
+          "completed": false,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 13,
+          "actorCellId": 3,
+          "championId": 0,
+          "type": "ban",
+          "completed": false,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 14,
+          "actorCellId": 9,
+          "championId": 0,
+          "type": "ban",
+          "completed": false,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 15,
+          "actorCellId": 4,
+          "championId": 0,
+          "type": "ban",
+          "completed": false,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 107,
+          "actorCellId": -1,
+          "championId": 0,
+          "type": "phase_transition",
+          "completed": false,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 16,
+          "actorCellId": 8,
+          "championId": 0,
+          "type": "pick",
+          "completed": false,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 17,
+          "actorCellId": 3,
+          "championId": 0,
+          "type": "pick",
+          "completed": false,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 18,
+          "actorCellId": 4,
+          "championId": 0,
+          "type": "pick",
+          "completed": false,
+          "isAllyAction": true,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ],
+      [
+        {
+          "id": 19,
+          "actorCellId": 9,
+          "championId": 0,
+          "type": "pick",
+          "completed": false,
+          "isAllyAction": false,
+          "isInProgress": false,
+          "pickTurn": 0,
+          "duration": 0
+        }
+      ]
+    ],
+    "bans": {
+      "myTeamBans": [],
+      "theirTeamBans": [],
+      "numBans": 0
+    },
+    "localPlayerCellId": -1,
+    "isSpectating": true,
+    "allowSkinSelection": true,
+    "allowSubsetChampionPicks": false,
+    "allowDuplicatePicks": false,
+    "allowBattleBoost": false,
+    "boostableSkinCount": 0,
+    "allowRerolling": false,
+    "rerollsRemaining": 0,
+    "allowLockedEvents": false,
+    "lockedEventIndex": -1,
+    "benchEnabled": false,
+    "benchChampions": [],
+    "counter": 34,
+    "skipChampionSelect": false,
+    "hasSimultaneousBans": false,
+    "hasSimultaneousPicks": false,
+    "showQuitButton": true,
+    "isLegacyChampSelect": false,
+    "isCustomGame": true
+  }
