@@ -1,0 +1,27 @@
+@using OSL_CDragon
+@using OSL_Overlay.Features.Patch.Data
+@inherits OverlayView
+@inject PatchDataService PatchService
+@inject CDragon Cdragon
+
+@* ---------------- Patch managament ---------------- *@
+<SectionCard Title="Patch" Caption="Changes are shown on the overlays immediately.">
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+        <MudTextField T="string" Label="Patch text" Placeholder="Patch" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Value="@PatchService.Data.Text" ValueChanged="v => PatchService.UpdateText(v)" />
+        <MudTextField T="string" Label="Patch version" Placeholder="15.20" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Value="@PatchService.Data.Version" ValueChanged="v => PatchService.UpdatePatch(v)" />
+        @if (!string.IsNullOrEmpty(Cdragon.ServedPatch) && PatchService.Data.Version != Cdragon.ServedPatch)
+        {
+            <MudTooltip Text="Version of the assets in use">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => PatchService.UpdatePatch(Cdragon.ServedPatch)">
+                    Use @Cdragon.ServedPatch
+                </MudButton>
+            </MudTooltip>
+        }
+    </MudStack>
+</SectionCard>
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [PatchService];
+}
