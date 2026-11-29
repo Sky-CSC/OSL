@@ -1,0 +1,107 @@
+@page "/champselect/view3"
+@using OSL_Overlay.Features.Bo.Data
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+@using OSL_Overlay.Features.ChampSelect.View1
+@using OSL_Overlay.Features.Patch.Data
+@using OSL_Overlay.Features.Phase.Data
+@using OSL_Overlay.Features.Team.Data
+@layout OSL_Overlay.Components.Layout.EmptyLayout
+@inherits OverlayView
+@inject ChampSelectDataService DataService
+@inject TeamDataService TeamService
+@inject BoDataService BoService
+@inject PatchDataService PatchService
+@inject PhaseDataService PhaseService
+@inject StyleStore<ChampSelectView3Style> ViewStyle
+
+<PageTitle>OSL-Overlay - ChampSelect - View3</PageTitle>
+
+<link rel="stylesheet" href="@Assets["css/champselect/View3.css"]" />
+
+@{
+    // Data and style are read once per render: the data is a snapshot
+    ChampSelectData data = DataService.Data;
+    ChampSelectView3Style style = ViewStyle.Current;
+    TeamData blue = TeamService.Blue;
+    TeamData red = TeamService.Red;
+    BoData blueBo = BoService.Blue;
+    BoData redBo = BoService.Red;
+    PatchData patch = PatchService.Data;
+    PhaseData phase = PhaseService.Data;
+
+    string blueBansClass = $"label bans {style.BlueTeam.Side}";
+    string bluePickClass = $"label pick {style.BlueTeam.Side}";
+    string redBansClass = $"label bans {style.RedTeam.Side}";
+    string redPickClass = $"label pick {style.RedTeam.Side}";
+}
+
+@* ---------------- Champ select view3 ---------------- *@
+
+<div class="champ-select-3" style="background:@style.Background;">
+    @* ---------------- Bar at the top (decoration only) ---------------- *@
+    <div class="top-bar" style="background:@style.TopBarBackground;"></div>
+    <div class="top-line" style="background:@style.TopLineBackground;"></div>
+
+    @* ---------------- Bar at the bottom ---------------- *@
+    <div class="bar" style="background:@style.BarBackground;"></div>
+    <div class="bottom-line" style="background:@style.LineBackground;"></div>
+
+    @* ---------------- Phase, at the top of the center ---------------- *@
+    <Txt Class="phase" Text="@style.PhaseInfo.Phase.ToText(phase.Phase)" />
+
+    @* ---------------- Blue Team: best of, logo and tag on the left ---------------- *@
+    <TeamSlot Class="@style.BlueTeam.Side"
+              ShowLogo="@style.BlueTeam.ShowLogo" Logo="@blue.Logo"
+              ShowName="@style.BlueTeam.ShowName" Name="@style.BlueTeam.Name.ToText(blue.Name)"
+              ShowTag="@style.BlueTeam.ShowTag" Tag="@style.BlueTeam.Tag.ToText(blue.Tag)"
+              ShowBo="@style.BlueTeam.BoGraphic.Show" BoGames="@blueBo.Games" BoWins="@blueBo.Wins"
+              WinBackground="@style.BlueTeam.BoGraphic.Win.Background" WinBorder="@style.BlueTeam.BoGraphic.Win.Border"
+              UndefBackground="@style.BlueTeam.BoGraphic.Undef.Background" UndefBorder="@style.BlueTeam.BoGraphic.Undef.Border" />
+
+    @* ---------------- Red Team: best of, logo and tag on the right ---------------- *@
+    <TeamSlot Class="@style.RedTeam.Side"
+              ShowLogo="@style.RedTeam.ShowLogo" Logo="@red.Logo"
+              ShowName="@style.RedTeam.ShowName" Name="@style.RedTeam.Name.ToText(red.Name)"
+              ShowTag="@style.RedTeam.ShowTag" Tag="@style.RedTeam.Tag.ToText(red.Tag)"
+              ShowBo="@style.RedTeam.BoGraphic.Show" BoGames="@redBo.Games" BoWins="@redBo.Wins"
+              WinBackground="@style.RedTeam.BoGraphic.Win.Background" WinBorder="@style.RedTeam.BoGraphic.Win.Border"
+              UndefBackground="@style.RedTeam.BoGraphic.Undef.Background" UndefBorder="@style.RedTeam.BoGraphic.Undef.Border" />
+
+    @* ---------------- Words before the bans and the picks ---------------- *@
+    @if (style.BlueLabels.Show)
+    {
+        <Txt Class="@blueBansClass" Text="@style.BlueLabels.Bans.ToText()" />
+        <Txt Class="@bluePickClass" Text="@style.BlueLabels.Pick.ToText()" />
+    }
+    @if (style.RedLabels.Show)
+    {
+        <Txt Class="@redBansClass" Text="@style.RedLabels.Bans.ToText()" />
+        <Txt Class="@redPickClass" Text="@style.RedLabels.Pick.ToText()" />
+    }
+
+    @* ---------------- Bans ---------------- *@
+    <BanSlot Class="@style.BlueTeam.Side"
+             Team="@data.Blue"
+             TeamStyle="@style.BlueTeam" />
+
+    <BanSlot Class="@style.RedTeam.Side"
+             Team="@data.Red"
+             TeamStyle="@style.RedTeam" />
+
+    @* ---------------- Picks ---------------- *@
+    <PickIconsSlot Team="@data.Blue" TeamStyle="@style.BlueTeam" />
+    <PickIconsSlot Team="@data.Red" TeamStyle="@style.RedTeam" />
+
+    @* ---------------- Patch: one thin line at the bottom of the center ---------------- *@
+    @if (style.Patch.Show)
+    {
+        <PatchSlot PatchText="@patch.Text"
+                   PatchVersion="@patch.Version"
+                   PatchStyle="@style.Patch" />
+    }
+</div>
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService, ViewStyle, TeamService, BoService, PatchService, PhaseService];
+}

@@ -1,0 +1,520 @@
+{
+  "Background": "none",
+  "BarBackground": "linear-gradient(90deg, #03181f 0%, #141119 50%, #250a0f 100%)",
+  "LineBackground": "linear-gradient(90deg, #1087a8 0%, #c0283c 100%)",
+  "TopBarBackground": "linear-gradient(90deg, #03181f 0%, #141119 50%, #250a0f 100%)",
+  "TopLineBackground": "linear-gradient(90deg, #1087a8 0%, #c0283c 100%)",
+  "BlueTeam": {
+    "Side": "blue-side",
+    "Background": "#101815",
+    "ShowLogo": true,
+    "ShowName": false,
+    "ShowTag": true,
+    "Name": {
+      "Font": "Times New Roman",
+      "Color": "#e6edf5"
+    },
+    "Tag": {
+      "Font": "Times New Roman",
+      "Color": "#e6edf5"
+    },
+    "BoGraphic": {
+      "Show": true,
+      "Win": {
+        "Background": "#ffffff",
+        "Border": "3px solid #ffffff"
+      },
+      "Undef": {
+        "Background": "#ffffff00",
+        "Border": "3px solid #ffffff"
+      }
+    },
+    "Coach": {
+      "Show": true,
+      "Background": "#121c28",
+      "Border": "",
+      "Text": {
+        "Txt": "Coach:",
+        "Font": "Spiegel",
+        "Color": "#ffffff"
+      },
+      "Name": {
+        "Font": "Spiegel",
+        "Color": "#ffffff"
+      }
+    },
+    "Timer": {
+      "Direction": "center",
+      "BarColor": "#00000000",
+      "FillColor": "#1e6fd9"
+    },
+    "Bans": [
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      }
+    ],
+    "Picks": [
+      {
+        "BorderImage": "border: 6px solid #1b8aa5;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/top/top.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #1b8aa566 0%, #1b8aa5cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #1b8aa5;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/jungle/jungle.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #1b8aa566 0%, #1b8aa5cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #1b8aa5;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/mid/mid.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #1b8aa566 0%, #1b8aa5cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #1b8aa5;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/adc/adc.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #1b8aa566 0%, #1b8aa5cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #1b8aa5;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/support/supp.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #1b8aa566 0%, #1b8aa5cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      }
+    ]
+  },
+  "RedTeam": {
+    "Side": "red-side",
+    "Background": "#101815",
+    "ShowLogo": true,
+    "ShowName": false,
+    "ShowTag": true,
+    "Name": {
+      "Font": "Times New Roman",
+      "Color": "#e6edf5"
+    },
+    "Tag": {
+      "Font": "Times New Roman",
+      "Color": "#e6edf5"
+    },
+    "BoGraphic": {
+      "Show": true,
+      "Win": {
+        "Background": "#ffffff",
+        "Border": "3px solid #ffffff"
+      },
+      "Undef": {
+        "Background": "#ffffff00",
+        "Border": "3px solid #ffffff"
+      }
+    },
+    "Coach": {
+      "Show": true,
+      "Background": "#121c28",
+      "Border": "",
+      "Text": {
+        "Txt": "Coach:",
+        "Font": "Spiegel",
+        "Color": "#ffffff"
+      },
+      "Name": {
+        "Font": "Spiegel",
+        "Color": "#ffffff"
+      }
+    },
+    "Timer": {
+      "Direction": "center",
+      "BarColor": "#00000000",
+      "FillColor": "#c93434"
+    },
+    "Bans": [
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      },
+      {
+        "BanImage": "",
+        "BackgroundColor": "#1a1f1c",
+        "BlinkColor": "linear-gradient(180deg, #ffffffcc 0%, #ffffff66 100%)",
+        "BorderBanning": "border: 6px solid #666666",
+        "Greyscale": "#00000066",
+        "BorderCompleted": "border: 6px solid #666666",
+        "Cross": {
+          "Image": {
+            "Path": "",
+            "Background": "",
+            "Border": ""
+          },
+          "GraphicLineColor": "transparent",
+          "GraphicCrossColor": "transparent",
+          "Width": "140px",
+          "Height": "4px",
+          "Rotate": "45deg"
+        }
+      }
+    ],
+    "Picks": [
+      {
+        "BorderImage": "border: 6px solid #b03040;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/top/top.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #b0304066 0%, #b03040cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #b03040;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/jungle/jungle.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #b0304066 0%, #b03040cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #b03040;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/mid/mid.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #b0304066 0%, #b03040cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #b03040;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/adc/adc.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #b0304066 0%, #b03040cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      },
+      {
+        "BorderImage": "border: 6px solid #b03040;",
+        "ShowLane": false,
+        "LaneImage": "assets/positions/support/supp.png",
+        "ShowSummonerSpells": false,
+        "BlinkColor": "linear-gradient(180deg, #b0304066 0%, #b03040cc 100%)",
+        "Name": {
+          "Font": "Spiegel",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": ""
+        },
+        "Action": {
+          "Font": "Spiegel",
+          "Color": "#ffffff"
+        }
+      }
+    ]
+  },
+  "BlueLabels": {
+    "Show": true,
+    "Bans": {
+      "Txt": "Bans",
+      "Font": "Times New Roman",
+      "Color": "#1087a8"
+    },
+    "Pick": {
+      "Txt": "Pick",
+      "Font": "Times New Roman",
+      "Color": "#1087a8"
+    }
+  },
+  "RedLabels": {
+    "Show": true,
+    "Bans": {
+      "Txt": "Bans",
+      "Font": "Times New Roman",
+      "Color": "#c0283c"
+    },
+    "Pick": {
+      "Txt": "Pick",
+      "Font": "Times New Roman",
+      "Color": "#c0283c"
+    }
+  },
+  "Patch": {
+    "Show": true,
+    "BackgroundColor": "",
+    "BorderColor": "border: 0px solid #ffffff;",
+    "PatchInfo": {
+      "Font": "Times New Roman",
+      "Color": "#e6edf5"
+    },
+    "Version": {
+      "Font": "Times New Roman",
+      "Color": "#e6edf5"
+    }
+  },
+  "PhaseInfo": {
+    "Phase": {
+      "Font": "Times New Roman",
+      "Color": "#e6edf5"
+    }
+  }
+}

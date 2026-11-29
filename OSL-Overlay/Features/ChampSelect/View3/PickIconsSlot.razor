@@ -1,0 +1,20 @@
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+
+@* ---------------- Pick icons of a team ---------------- *@
+<div class="picks @TeamStyle.Side">
+    @for (int i = 0; i < Team.Picks.Count; i++)
+    {
+        <ChampionPickIcon Pick="@Team.Picks[i]"
+                          PickStyle="@TeamStyle.PickAt(i)"
+                          Background="@TeamStyle.Background" />
+    }
+</div>
+
+@code {
+    /// <summary>Picks of the team.</summary>
+    [Parameter, EditorRequired] public ChampSelectTeamData Team { get; set; } = default!;
+
+    /// <summary>Style of the team (side, background of the slots and style of each pick).</summary>
+    [Parameter, EditorRequired] public ChampSelectTeamStyle TeamStyle { get; set; } = default!;
+}

@@ -1,0 +1,23 @@
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+@inject ChampSelectDataService DataService
+
+@* ---------------- Champion pick: the square icon of the champion ---------------- *@
+<div class="champion" style="background:@Background; @PickStyle.BorderImage;">
+    @* ---------------- Champion icon ---------------- *@
+    <Image Class="champion-pick" Img="new(DataService.GetChampionSquare(Pick.ChampionId))" />
+
+    @* ---------------- Picking ---------------- *@
+    @if (Pick.IsPicking)
+    {
+        <Blink Class="blink" Color="@PickStyle.BlinkColor" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChampSelectPickData Pick { get; set; } = default!;
+    [Parameter, EditorRequired] public ChampSelectPickStyle PickStyle { get; set; } = default!;
+
+    /// <summary>Background of the slot, seen while no champion is picked.</summary>
+    [Parameter] public string Background { get; set; } = string.Empty;
+}

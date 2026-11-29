@@ -1,0 +1,405 @@
+/*
+    Champion select view 3 (canvas 3840 x 2160, no timer):
+      0 -> 574     : bar at the top, decoration only (574 px, as high as the bar at the bottom)
+      1586 -> 2160 : bar at the bottom (574 px)
+    Nothing overlaps:
+      - the phase is above the bans (1612 -> 1692, the bans start at 1710) and is no wider than the space between the bans of the two teams;
+      - the patch is in the center column, between the picks of the two teams (x 1626 -> 2224);
+      - the best of, the logo and the tag of a team are stacked at the outer edge, before the words "BANS" and "PICK".
+*/
+.champ-select-3 {
+    height: 2160px;
+    width: 3840px;
+    position: relative;
+    overflow: hidden;
+}
+
+    /* ---------------- Bar at the top (decoration only) ---------------- */
+    .champ-select-3 .top-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 3840px;
+        height: 574px;
+    }
+
+    .champ-select-3 .top-line {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 3840px;
+        height: 10px;
+    }
+
+    /* ---------------- Bar at the bottom ---------------- */
+    .champ-select-3 .bar {
+        position: absolute;
+        left: 0;
+        top: 1586px;
+        width: 3840px;
+        height: 574px;
+    }
+
+    .champ-select-3 .bottom-line {
+        position: absolute;
+        left: 0;
+        top: 2150px;
+        width: 3840px;
+        height: 10px;
+    }
+
+    /* ---------------- Phase: top of the center, between the bans ---------------- */
+    .champ-select-3 .phase {
+        position: absolute;
+        left: 1420px;
+        top: 1612px;
+        width: 1000px;
+        height: 80px;
+        line-height: 80px;
+        font-size: 64px;
+        font-weight: bold;
+        text-align: center;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ---------------- Words before the bans and the picks ---------------- */
+    .champ-select-3 .label {
+        position: absolute;
+        width: 160px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 68px;
+        font-weight: bold;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+        .champ-select-3 .label.bans {
+            top: 1710px;
+            height: 100px;
+        }
+
+        .champ-select-3 .label.pick {
+            top: 1850px;
+            height: 180px;
+        }
+
+        .champ-select-3 .label.bans.blue-side {
+            left: 474px;
+        }
+
+        .champ-select-3 .label.pick.blue-side {
+            left: 382px;
+        }
+
+        .champ-select-3 .label.bans.red-side {
+            left: 3206px;
+        }
+
+        .champ-select-3 .label.pick.red-side {
+            left: 3298px;
+        }
+
+    /* ---------------- Bans: 3 + 2, 100 px icons ---------------- */
+    .champ-select-3 .ban {
+        position: absolute;
+        top: 1710px;
+        width: 598px;
+        height: 100px;
+        display: flex;
+        gap: 10px;
+    }
+
+        .champ-select-3 .ban.blue-side {
+            left: 800px;
+        }
+
+            .champ-select-3 .ban.blue-side .champion:nth-child(4) {
+                margin-left: 58px;
+            }
+
+        /* Red bans: the first one is on the right, as in the view 1 */
+        .champ-select-3 .ban.red-side {
+            left: 2452px;
+            flex-direction: row-reverse;
+        }
+
+            .champ-select-3 .ban.red-side .champion:nth-child(4) {
+                margin-right: 58px;
+            }
+
+        .champ-select-3 .ban .champion {
+            height: 100px;
+            width: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .champ-select-3 .ban .champion .champion-ban {
+                position: absolute;
+                inset: 0;
+                height: 100%;
+                width: 100%;
+                display: block;
+                object-fit: cover;
+                z-index: 1;
+            }
+
+                .champ-select-3 .ban .champion .champion-ban .image-img {
+                    height: 100%;
+                    width: 100%;
+                    object-fit: cover;
+                }
+
+            .champ-select-3 .ban .champion .champion-blink {
+                position: absolute;
+                inset: 0;
+                z-index: 2;
+                animation-duration: 1.5s;
+                animation-name: banBlink;
+                animation-iteration-count: infinite;
+            }
+
+            .champ-select-3 .ban .champion .champion-grey {
+                position: absolute;
+                inset: 0;
+                z-index: 3;
+            }
+
+            .champ-select-3 .ban .champion .champion-completed-image .image-img {
+                height: 100%;
+                width: 100%;
+            }
+
+            .champ-select-3 .ban .champion .champion-completed-image,
+            .champ-select-3 .ban .champion .champion-completed-line,
+            .champ-select-3 .ban .champion .champion-completed-cross {
+                position: absolute;
+                inset: 0;
+                z-index: 4;
+            }
+
+                .champ-select-3 .ban .champion .champion-completed-line::before,
+                .champ-select-3 .ban .champion .champion-completed-line::after {
+                    content: "";
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: var(--cross-line-width);
+                    height: var(--cross-line-height);
+                    transform: translate(-50%, -50%) rotate(var(--cross-line-rotate));
+                    background: currentColor;
+                }
+
+                .champ-select-3 .ban .champion .champion-completed-cross::before,
+                .champ-select-3 .ban .champion .champion-completed-cross::after {
+                    content: "";
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: var(--cross-line-width);
+                    height: var(--cross-line-height);
+                    transform: translate(-50%, -50%) rotate(-45deg);
+                    background: currentColor;
+                }
+
+                .champ-select-3 .ban .champion .champion-completed-cross::after {
+                    transform: translate(-50%, -50%) rotate(45deg);
+                }
+
+
+    /* ---------------- Picks: 3 + 2, 180 px icons ---------------- */
+    .champ-select-3 .picks {
+        position: absolute;
+        top: 1850px;
+        width: 998px;
+        height: 180px;
+        display: flex;
+        gap: 10px;
+    }
+
+        .champ-select-3 .picks.blue-side {
+            left: 628px;
+        }
+
+            .champ-select-3 .picks.blue-side .champion:nth-child(4) {
+                margin-left: 58px;
+            }
+
+        /* Reverse display, as in the view 1 */
+        .champ-select-3 .picks.red-side {
+            left: 2224px;
+            flex-direction: row-reverse;
+        }
+
+            .champ-select-3 .picks.red-side .champion:nth-child(4) {
+                margin-right: 58px;
+            }
+
+        .champ-select-3 .picks .champion {
+            position: relative;
+            flex: none;
+            width: 180px;
+            height: 180px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+            .champ-select-3 .picks .champion .champion-pick {
+                position: absolute;
+                inset: 0;
+            }
+
+                .champ-select-3 .picks .champion .champion-pick .image-img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    display: block;
+                }
+
+            .champ-select-3 .picks .champion .blink {
+                position: absolute;
+                inset: 0;
+                z-index: 2;
+                animation-duration: 1.5s;
+                animation-name: pickBlink;
+                animation-iteration-count: infinite;
+            }
+
+    /* ---------------- Teams: logo and tag at the outer edge, best of at the center ---------------- */
+    .champ-select-3 .team .team-logo {
+        position: absolute;
+        top: 1710px;
+        width: 200px;
+        height: 200px;
+    }
+
+        .champ-select-3 .team .team-logo .image-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+    .champ-select-3 .team .team-tag,
+    .champ-select-3 .team .team-name {
+        position: absolute;
+        width: 320px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .champ-select-3 .team .team-tag {
+        top: 1946px;
+        font-size: 100px;
+        line-height: 1.1;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .champ-select-3 .team .team-name {
+        top: 2060px;
+        font-size: 44px;
+        font-weight: bold;
+    }
+
+    .champ-select-3 .team.blue-side .team-logo {
+        left: 96px;
+    }
+
+    .champ-select-3 .team.blue-side .team-tag,
+    .champ-select-3 .team.blue-side .team-name {
+        left: 40px;
+    }
+
+    .champ-select-3 .team.red-side .team-logo {
+        left: 3544px;
+    }
+
+    .champ-select-3 .team.red-side .team-tag,
+    .champ-select-3 .team.red-side .team-name {
+        left: 3480px;
+    }
+
+    /* Best of: above the logo of the team, centered on it (the boxes get smaller if there are more of them) */
+    .champ-select-3 .team .bo-graphic {
+        position: absolute;
+        top: 1650px;
+        width: 240px;
+        display: flex;
+        justify-content: center;
+        column-gap: 8px;
+    }
+
+    .champ-select-3 .team.blue-side .bo-graphic {
+        left: 76px;
+    }
+
+    .champ-select-3 .team.red-side .bo-graphic {
+        left: 3524px;
+        flex-direction: row-reverse;
+    }
+
+        .champ-select-3 .team .bo-graphic .bo-graphic-slot {
+            flex: 0 1 64px;
+            min-width: 0;
+            height: 44px;
+            box-sizing: border-box;
+            filter: grayscale(60%);
+        }
+
+    /* ---------------- Patch: one thin line at the bottom of the center (a background can be set in the style) ---------------- */
+    .champ-select-3 .patch {
+        position: absolute;
+        left: 1650px;
+        top: 2078px;
+        width: 540px;
+        height: 60px;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        column-gap: 16px;
+    }
+
+        .champ-select-3 .patch .patch-text,
+        .champ-select-3 .patch .version {
+            font-size: 52px;
+            font-weight: bold;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+@keyframes pickBlink {
+    0% {
+        opacity: 1;
+    }
+
+    40% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes banBlink {
+    0% {
+        opacity: 1;
+    }
+
+    40% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
