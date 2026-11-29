@@ -1,0 +1,20 @@
+@using OSL_Server.Components.Common
+@implements IDisposable
+@inject OSL_Server.WebSocketServer.WebSocketServer WsServer
+
+@* ---------------- State of the WebSocket server, always visible in the app bar ---------------- *@
+<StatusChip Text="@($"WebSocket {StatusView.WebSocketText(WsServer.State).ToLowerInvariant()}")"
+            Icon="@StatusView.WebSocketIcon(WsServer.State)"
+            Color="@StatusView.WebSocketColor(WsServer.State)"
+            Size="Size.Small"
+            Href="config/websocket"
+            Tooltip="@(WsServer.State == OSL_Server.WebSocketServer.WebSocketServerState.Faulted ? WsServer.LastError : "Open the WebSocket settings")"
+            Class="ml-4" />
+
+@code {
+    protected override void OnInitialized() => WsServer.OnChange += OnServiceChanged;
+
+    private void OnServiceChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => WsServer.OnChange -= OnServiceChanged;
+}

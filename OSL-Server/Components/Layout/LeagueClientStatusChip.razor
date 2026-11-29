@@ -1,0 +1,20 @@
+@using OSL_Server.Components.Common
+@implements IDisposable
+@inject OSL_Server.Services.LeagueClientState State
+
+@* ---------------- State of the League of Legends client, always visible in the app bar ---------------- *@
+<StatusChip Text="@($"League Client {StatusView.LeagueClientText(State.IsRunning).ToLowerInvariant()}")"
+            Icon="@StatusView.LeagueClientIcon(State.IsRunning)"
+            Color="@StatusView.LeagueClientColor(State.IsRunning)"
+            Size="Size.Small"
+            Href="leagueclient"
+            Tooltip="Open the League Client page"
+            Class="ml-2" />
+
+@code {
+    protected override void OnInitialized() => State.OnChange += OnServiceChanged;
+
+    private void OnServiceChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChange -= OnServiceChanged;
+}
