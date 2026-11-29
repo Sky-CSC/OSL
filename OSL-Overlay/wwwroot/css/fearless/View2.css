@@ -62,11 +62,62 @@
     z-index: 1;
 }
 
-.image-top,
-.image-jungle,
-.image-mid,
-.image-adc,
-.image-supp {
+/* Champion banned : image, filtre gris, bordure et croix superposés */
+.champ-slot {
+    position: relative;
     width: 128px;
     height: 128px;
+    overflow: hidden;
+}
+
+.fearless-v2-image,
+.fearless-v2-grey,
+.fearless-v2-cross-image,
+.fearless-v2-line,
+.fearless-v2-cross {
+    position: absolute;
+    inset: 0;
+}
+
+.fearless-v2-image { z-index: 1; }
+.fearless-v2-grey { z-index: 2; }
+.fearless-v2-cross-image { z-index: 3; }
+.fearless-v2-line { z-index: 4; }
+.fearless-v2-cross { z-index: 5; }
+
+    .fearless-v2-image .image-img,
+    .fearless-v2-cross-image .image-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+/* Trait unique */
+.fearless-v2-line::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--cross-line-width);
+    height: var(--cross-line-height);
+    transform: translate(-50%, -50%) rotate(var(--cross-line-rotate));
+    background: currentColor;
+}
+
+/* Croix */
+.fearless-v2-cross::before,
+.fearless-v2-cross::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--cross-line-width);
+    height: var(--cross-line-height);
+    background: currentColor;
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.fearless-v2-cross::after {
+    transform: translate(-50%, -50%) rotate(45deg);
 }

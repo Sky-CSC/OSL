@@ -1,0 +1,97 @@
+@page "/fearless/view2/customize"
+@using OSL_Overlay.Features.Fearless.Style
+@inherits OverlayView
+@inject StyleStore<FearlessView2Style> ViewStyle
+
+<PageTitle>OSL-Overlay - Fearless - View2 - Customize</PageTitle>
+
+<PageHeader Title="Fearless View 2 Customize" Subtitle="Customize the style of the overlay. Choose a file, change the settings, then save." />
+
+@* ---------------- Choose file style to use ---------------- *@
+<div class="mb-4">
+    <StyleManager RelativePath="styles/fearless/view2"
+                  CurrentFile="@ViewStyle.CurrentFile"
+                  OnSave="HandleSave"
+                  OnFileSelected="HandleFileSelected"
+                  FilePrefix="fearless" />
+</div>
+
+<CustomizeWorkspace PreviewUrl="fearless/view2" PreviewWidth="1400" PreviewHeight="800">
+
+    @* ---------------- Lane icons ---------------- *@
+    <CustomizeGroup Title="Lane icons" Caption="Icon shown at the top of the column of each lane." Icon="@Icons.Material.Filled.Image" Keywords="top jungle mid adc support lane image">
+        <FieldGrid>
+            @for (int i = 0; i < LaneNames.Length; i++)
+            {
+                int lane = i;
+                <StyleFieldEditor Label="@LaneNames[lane]"
+                                  Type="image"
+                                  DirectoryPath="@LaneFolders[lane]"
+                                  Value="@CurrentStyle.LaneImages[lane]"
+                                  ValueChanged="v => ViewStyle.Edit(s => s.LaneImages[lane] = v)" />
+            }
+        </FieldGrid>
+    </CustomizeGroup>
+
+    @* ---------------- Border and background of the overlay ---------------- *@
+    <CustomizeGroup Title="Border and background" Caption="Border and background of the whole overlay." Icon="@Icons.Material.Filled.Palette" Keywords="general frame border background color gradient image">
+        <FieldGrid>
+            <StyleFieldEditor Label="Border"
+                              Type="border"
+                              Value="@CurrentStyle.Border"
+                              ValueChanged="v => ViewStyle.Edit(s => s.Border = v)" />
+            <StyleFieldEditor Label="Background"
+                              Type="background"
+                              Value="@CurrentStyle.Background"
+                              ValueChanged="v => ViewStyle.Edit(s => s.Background = v)" />
+        </FieldGrid>
+    </CustomizeGroup>
+
+    @* ---------------- Title ---------------- *@
+    <CustomizeGroup Title="Text" Caption="Title shown at the top of the overlay." Icon="@Icons.Material.Filled.TextFields" Keywords="title text font color">
+        <FieldGrid>
+            <TextStyleFields Text="@CurrentStyle.Title" Label="Title" EditContent="true" Changed="NotifyStyleChanged" />
+        </FieldGrid>
+    </CustomizeGroup>
+</CustomizeWorkspace>
+
+@code {
+    private FearlessView2Style CurrentStyle => ViewStyle.Current;
+
+    protected override IEnumerable<IChangeNotifier> Sources => [ViewStyle];
+
+    private static readonly string[] LaneNames = ["Top", "Jungle", "Mid", "Adc", "Support"];
+
+    /// <summary>Folder of the icons offered for each lane.</summary>
+    private static readonly string[] LaneFolders =
+    [
+        "assets/positions/top",
+        "assets/positions/jungle",
+        "assets/positions/mid",
+        "assets/positions/adc",
+        "assets/positions/support"
+    ];
+
+    /// <summary>
+    /// TextStyleFields changes the title itself: the style store only has to tell the overlays.
+    /// </summary>
+    private void NotifyStyleChanged() => ViewStyle.Edit(_ => { });
+
+    /// <summary>
+    /// Save file
+    /// </summary>
+    private Task HandleSave(string filePath)
+    {
+        ViewStyle.Save(filePath);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Select file
+    /// </summary>
+    private Task HandleFileSelected(string filePath)
+    {
+        ViewStyle.Load(filePath);
+        return Task.CompletedTask;
+    }
+}

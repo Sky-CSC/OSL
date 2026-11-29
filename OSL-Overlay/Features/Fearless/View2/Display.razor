@@ -1,0 +1,50 @@
+@page "/fearless/view2"
+@using OSL_Overlay.Features.Fearless.Data
+@using OSL_Overlay.Features.Fearless.Style
+@layout OSL_Overlay.Components.Layout.EmptyLayout
+@inherits OverlayView
+@inject FearlessDataService DataService
+@inject StyleStore<FearlessView2Style> ViewStyle
+
+<link rel="stylesheet" href="@Assets["css/fearless/View2.css"]" />
+
+<PageTitle>OSL-Overlay - Fearless - View2</PageTitle>
+
+@{
+    IReadOnlyList<FearlessGame> games = DataService.Games;
+    FearlessView2Style viewStyle = ViewStyle.Current;
+}
+@if (games.Count > 0)
+{
+    <div class="fearless" style="background:@viewStyle.Background; @viewStyle.Border">
+        <Txt Class="fearless-text" Text="@viewStyle.Title" />
+        <div class="fearless-content">
+            @for (int lane = 0; lane < viewStyle.LaneImages.Count; lane++)
+            {
+                int index = lane;
+                <div class="fearless-image">
+                    <Image Class="image-lane" Img="@(new OSL_Overlay.Shared.Models.Image(viewStyle.LaneImages[index]))" />
+                    @foreach (var game in games)
+                    {
+                        <div class="images">
+                            @for (int side = 0; side < 2; side++)
+                            {
+                                IReadOnlyList<int> championIds = game.Team(side).ChampionIds;
+                                if (championIds.Count > index)
+                                {
+                                    <div class="champ-slot">
+                                        <Image Class="fearless-v2-image" Img="@(new OSL_Overlay.Shared.Models.Image(DataService.GetChampionImage(championIds[index])))" />
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService, ViewStyle];
+}
