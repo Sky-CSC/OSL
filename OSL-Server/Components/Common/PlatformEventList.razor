@@ -1,0 +1,49 @@
+@* ---------------- List of Riot platform events (maintenances or incidents) ---------------- *@
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
+    <MudText Typo="Typo.h6">@Title</MudText>
+    <MudChip T="string" Size="Size.Small" Color="@(Events.Count == 0 ? Color.Success : Color.Warning)" Variant="Variant.Filled">
+        @Events.Count
+    </MudChip>
+</MudStack>
+
+@if (Events.Count == 0)
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined">@EmptyText</MudAlert>
+}
+else
+{
+    @foreach (var platformEvent in Events)
+    {
+        <MudPaper Outlined="true" Class="pa-3 mb-3">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Filled">@platformEvent.Status</MudChip>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                    Created: @platformEvent.CreatedAt &nbsp;•&nbsp; Updated: @platformEvent.UpdatedAt
+                </MudText>
+            </MudStack>
+
+            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1" Class="mt-2">
+                @foreach (var platform in platformEvent.Platforms)
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@platform</MudChip>
+                }
+            </MudStack>
+
+            @foreach (var title in platformEvent.Titles)
+            {
+                <div class="osl-row">
+                    <MudText Typo="Typo.body2"><b>@title.Locale</b></MudText>
+                    <MudText Typo="Typo.body2">@title.Content</MudText>
+                </div>
+            }
+        </MudPaper>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public string EmptyText { get; set; } = "Nothing to report.";
+
+    [Parameter] public IReadOnlyList<PlatformEvent> Events { get; set; } = [];
+}
