@@ -1,5 +1,4 @@
 using Newtonsoft.Json;
-using static MudBlazor.CategoryTypes;
 
 namespace OSL_RGDP.Schema.Riot
 {

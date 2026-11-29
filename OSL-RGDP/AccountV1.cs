@@ -60,7 +60,8 @@ namespace OSL_RGDP
         /// no account is found, returns an empty <see cref="AccountDto"/>.</returns>
         public AccountDto? ByRiotId(string gameName, string tagLine)
         {
-            string? data = Request(_config, $"/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}");
+            // Names can contain spaces, accents or other characters that are not allowed in a path
+            string? data = Request(_config, $"/riot/account/v1/accounts/by-riot-id/{Uri.EscapeDataString(gameName)}/{Uri.EscapeDataString(tagLine)}");
             if (data == null)
             {
                 return null;
