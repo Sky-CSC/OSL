@@ -22,11 +22,16 @@ Logger.LogLevel = builder.Configuration
 builder.Services.Configure<LeagueClientConfig>(
     builder.Configuration.GetSection("LeagueClientConfig"));
 
-builder.Services.AddSingleton<RiotGameDevelopementPortalConfig>();
+// The Riot API key (kept in its file)
+builder.Services.AddSingleton<RiotApiKeyStore>();
+// What the pages show about the League Client and the Riot API (written by the LeagueClient service)
+builder.Services.AddSingleton<LeagueClientState>();
 
-// Register the LeagueClient as a singleton service
-builder.Services.AddSingleton<LeagueClient>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<LeagueClient>());
+// Shares the Riot API (created by the LeagueClient) with the message handlers
+builder.Services.AddSingleton<RiotApiAccessor>();
+
+// The LeagueClient service monitors the League Client; the pages read LeagueClientState and never use the service itself
+builder.Services.AddHostedService<LeagueClient>();
 
 // Register the WebSocketServer as a singleton service
 builder.Services.AddSingleton<WebSocketServer>();
