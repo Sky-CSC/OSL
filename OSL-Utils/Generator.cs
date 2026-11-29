@@ -1,7 +1,7 @@
 using System.Text;
 using System.Security.Cryptography;
 
-namespace OSL_Utils.Generator
+namespace OSL_Utils
 {
     /// <summary>
     /// Generator class to generate unique ids

@@ -84,8 +84,9 @@ namespace OSL_Utils
         {
             try
             {
-                var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                var reader = new StreamReader(fileStream);
+                // The stream and the reader must be released: the file belongs to another application (the lockfile of the League Client)
+                using var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var reader = new StreamReader(fileStream);
                 string? content = reader.ReadLine();
                 _logger.Log(LoggingLevel.DEBUG, nameof(ReadIfRestricted), $"Data read from file {filePath} successfully");
                 return content;
