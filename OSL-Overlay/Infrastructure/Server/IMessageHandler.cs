@@ -1,9 +1,10 @@
 using Newtonsoft.Json.Linq;
 
-namespace OSL_Overlay.WebSocketClient.Handlers
+namespace OSL_Overlay.Infrastructure.Server
 {
     /// <summary>
-    /// Interface for handling messages received from the WebSocket server
+    /// Handles one type of message received from OSL-Server.
+    /// A handler is registered as <c>IMessageHandler</c> and takes the services it needs in its constructor.
     /// </summary>
     public interface IMessageHandler
     {
@@ -13,9 +14,9 @@ namespace OSL_Overlay.WebSocketClient.Handlers
         string Type { get; }
 
         /// <summary>
-        /// JSON schema for validating incoming messages (optional)
+        /// Processes a message of this type
         /// </summary>
-        /// <param name="jsonData">Json data to validate</param>
+        /// <param name="jsonData">Data of the message</param>
         /// <returns>Task</returns>
         Task HandleAsync(JToken jsonData);
     }

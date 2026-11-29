@@ -1,12 +1,10 @@
 using Newtonsoft.Json;
-using OSL_Overlay.WebSocketClient.Handlers;
+using Newtonsoft.Json.Linq;
 using OSL_Utils;
 using OSL_Utils.WebSocket;
-using System.Buffers;
 using System.Net.WebSockets;
-using System.Text;
 
-namespace OSL_Overlay.WebSocketClient
+namespace OSL_Overlay.Infrastructure.Server
 {
     /// <summary>
     /// Represents the connection state of the WebSocket client. It indicates whether the client is disconnected, connecting, connected, authenticating, authenticated, or reconnecting.
@@ -22,7 +20,7 @@ namespace OSL_Overlay.WebSocketClient
     }
 
     /// <summary>
-    /// WebSocket client of the overlay: it connects to OSL-Server, dispatches the received messages to the handlers and reconnects
+    /// WebSocket client of the overlay: it connects to OSL-Server, tells the received messages through <see cref="MessageReceived"/> and reconnects
     /// by itself (waiting 2 s, then up to 30 s, again 2 s after a connection that worked).
     /// <para>
     /// One single background loop owns the connection. <see cref="RestartAsync"/> stops that loop, waits for it to be over, then starts a new one:
@@ -36,7 +34,6 @@ namespace OSL_Overlay.WebSocketClient
         /// <summary>Largest message accepted from the server (the timeline of a match can weigh several MB).</summary>
         private const int MaxMessageBytes = 64 * 1024 * 1024;
 
-        private readonly Dictionary<string, IMessageHandler> _handlers = new(StringComparer.Ordinal);
         private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
         private readonly SemaphoreSlim _sendLock = new(1, 1);
 
@@ -56,6 +53,12 @@ namespace OSL_Overlay.WebSocketClient
         public ConnectionState State { get; private set; } = ConnectionState.Disconnected;
         public WebSocketConfig Config { get; private set; }
         public event Func<string, Task>? RawMessageReceived;
+
+        /// <summary>
+        /// Raised for each message of the server, except the answer of the authentication: type and data of the message (null if it has none).
+        /// A subscriber that fails is logged and does not stop the others.
+        /// </summary>
+        public event Func<string, JToken?, Task>? MessageReceived;
         public event Action? OnChange;
         public readonly string ConfigFilePath;
         public void NotifyStateChanged() => OnChange?.Invoke();
@@ -63,19 +66,14 @@ namespace OSL_Overlay.WebSocketClient
         private Uri ServerUri => new($"ws://{Config.Ip}:{Config.Port}/");
 
         /// <summary>
-        /// Initializes a new instance of the WebSocketClient class with the specified message handlers. It loads the WebSocket configuration
+        /// Initializes a new instance of the WebSocketClient class. It loads the WebSocket configuration
         /// from the "WebSocketClient" directory. The configuration is used to establish a connection to the WebSocket server.
+        /// The client knows nothing about what is done with the messages: <see cref="ServerConnectionService"/> gives them to the handlers.
         /// </summary>
-        public WebSocketClient(IEnumerable<IMessageHandler> handlers)
+        public WebSocketClient()
         {
-            ConfigFilePath = OSL_Utils.Path.Combine(".", "WebSocketClient", "WebSocketServerConfig.json");
+            ConfigFilePath = OSL_Utils.Path.Combine(".", "ConfigFiles", "WebSocketServerConfig.json");
             Config = WebSocketConfigService.Load(ConfigFilePath);
-
-            foreach (IMessageHandler handler in handlers)
-            {
-                if (!_handlers.TryAdd(handler.Type, handler))
-                    _logger.Log(LoggingLevel.WARN, nameof(WebSocketClient), $"⚠️ Several handlers for '{handler.Type}', only the first one is used");
-            }
         }
 
         // ---------------------------------------------------------------------------------------------------------
@@ -268,7 +266,7 @@ namespace OSL_Overlay.WebSocketClient
             finally
             {
                 _socket = null;
-                await CloseQuietlyAsync(socket).ConfigureAwait(false);
+                await WebSocketTransport.CloseQuietlyAsync(socket, WebSocketCloseStatus.NormalClosure, "Client closing").ConfigureAwait(false);
             }
         }
 
@@ -276,7 +274,7 @@ namespace OSL_Overlay.WebSocketClient
         {
             while (socket.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
             {
-                string? text = await ReadTextMessageAsync(socket, cancellationToken).ConfigureAwait(false);
+                string? text = await WebSocketTransport.ReadTextMessageAsync(socket, MaxMessageBytes, cancellationToken).ConfigureAwait(false);
                 if (text is null)
                 {
                     _logger.Log(LoggingLevel.INFO, nameof(ReceiveLoopAsync), "🔌 Connection closed by the server");
@@ -314,25 +312,28 @@ namespace OSL_Overlay.WebSocketClient
                 return;
             }
 
-            if (!_handlers.TryGetValue(message.Type, out IMessageHandler? handler))
+            await RaiseMessageReceivedAsync(message.Type, message.Data).ConfigureAwait(false);
+        }
+
+        private async Task RaiseMessageReceivedAsync(string type, JToken? data)
+        {
+            Func<string, JToken?, Task>? subscribers = MessageReceived;
+            if (subscribers is null)
             {
-                _logger.Log(LoggingLevel.WARN, nameof(ProcessMessageAsync), $"⚠️ No handler for message type '{message.Type}'");
+                _logger.Log(LoggingLevel.WARN, nameof(RaiseMessageReceivedAsync), $"⚠️ Nobody listens to the message '{type}'");
                 return;
             }
 
-            try
+            foreach (Func<string, JToken?, Task> subscriber in subscribers.GetInvocationList().Cast<Func<string, JToken?, Task>>())
             {
-                if (message.Data is null)
+                try
                 {
-                    _logger.Log(LoggingLevel.WARN, nameof(ProcessMessageAsync), $"⚠️ Message '{message.Type}' without data");
-                    return;
+                    await subscriber(type, data).ConfigureAwait(false);
                 }
-
-                await handler.HandleAsync(message.Data).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                _logger.Log(LoggingLevel.ERROR, nameof(ProcessMessageAsync), $"❌ Handler '{message.Type}' failed : {ex}");
+                catch (Exception ex)
+                {
+                    _logger.Log(LoggingLevel.ERROR, nameof(RaiseMessageReceivedAsync), $"❌ Handler of '{type}' failed : {ex}");
+                }
             }
         }
 
@@ -355,62 +356,9 @@ namespace OSL_Overlay.WebSocketClient
             }
         }
 
-        private static async Task<string?> ReadTextMessageAsync(ClientWebSocket socket, CancellationToken cancellationToken)
-        {
-            byte[] buffer = ArrayPool<byte>.Shared.Rent(16 * 1024);
-            try
-            {
-                var message = new ArrayBufferWriter<byte>(4096);
-                ValueWebSocketReceiveResult result;
-                do
-                {
-                    result = await socket.ReceiveAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
-                    if (result.MessageType == WebSocketMessageType.Close)
-                        return null;
-
-                    if (message.WrittenCount + result.Count > MaxMessageBytes)
-                        throw new InvalidDataException($"Message larger than {MaxMessageBytes / (1024 * 1024)} MB");
-
-                    message.Write(buffer.AsSpan(0, result.Count));
-                }
-                while (!result.EndOfMessage);
-
-                return Encoding.UTF8.GetString(message.WrittenSpan);
-            }
-            finally
-            {
-                ArrayPool<byte>.Shared.Return(buffer);
-            }
-        }
-
-        private static async Task CloseQuietlyAsync(ClientWebSocket socket)
-        {
-            if (socket.State is not (WebSocketState.Open or WebSocketState.CloseReceived))
-                return;
-
-            try
-            {
-                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Client closing", timeout.Token).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is WebSocketException or OperationCanceledException or ObjectDisposedException)
-            {
-                // The connection is already gone.
-            }
-        }
-
         // ---------------------------------------------------------------------------------------------------------
         // Sending
         // ---------------------------------------------------------------------------------------------------------
-
-        private sealed class Envelope
-        {
-            [JsonProperty("type")]
-            public string Type { get; init; } = string.Empty;
-
-            [JsonProperty("data")]
-            public object? Data { get; init; }
-        }
 
         /// <summary>
         /// Sends a message to the server. Does nothing (with a warning) when the client is not connected.
@@ -426,7 +374,7 @@ namespace OSL_Overlay.WebSocketClient
             }
 
             CancellationToken token = cancellationToken ?? _runSource?.Token ?? CancellationToken.None;
-            byte[] bytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new Envelope { Type = type, Data = data }));
+            byte[] bytes = WebSocketTransport.Serialize(type, data);
 
             try
             {
