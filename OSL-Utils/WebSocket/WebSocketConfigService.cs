@@ -30,6 +30,32 @@ namespace OSL_Utils.WebSocket
         }
 
         /// <summary>
+        /// Makes sure the server has at least one token to accept clients.
+        /// When there is none, a new random one is generated and the configuration is saved: no token is shipped with
+        /// the application, so that two installations never share the same secret.
+        /// </summary>
+        /// <param name="config">Configuration of the server</param>
+        /// <param name="configPath">Path of the configuration file</param>
+        /// <returns>True when a token was generated</returns>
+        public static bool EnsureToken(WebSocketConfig config, string configPath)
+        {
+            config.Token ??= [];
+            if (config.Token.Count > 0)
+                return false;
+
+            config.Token.Add(Generator.GenerateToken());
+
+            string? directory = System.IO.Path.GetDirectoryName(configPath);
+            if (!string.IsNullOrEmpty(directory))
+                System.IO.Directory.CreateDirectory(directory);
+
+            SaveSocketConfig(config, configPath);
+            // The token itself is never written in the logs
+            _logger.Log(LoggingLevel.INFO, nameof(EnsureToken), "No token in the configuration: a new one was generated and saved");
+            return true;
+        }
+
+        /// <summary>
         /// Saves the WebSocket configuration to file.
         /// </summary>
         /// <param name="config"></param>
