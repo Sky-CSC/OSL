@@ -1,0 +1,31 @@
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+@using OSL_Overlay.Features.Team.Data
+
+@* ---------------- Pick columns of a team ---------------- *@
+<div class="@TeamStyle.Side" style="background:@TeamStyle.Background;">
+    @for (int i = 0; i < Team.Picks.Count; i++)
+    {
+        TeamLaneData? lane = i < Identity.Lanes.Count ? Identity.Lanes[i] : null;
+        <ChampionPickColumn Pick="@Team.Picks[i]"
+                            PickStyle="@TeamStyle.PickAt(i)"
+                            PlayerName="@(lane is { ShowCustomName: true } ? lane.Name : Team.Picks[i].GameName)"
+                            PlayerImage="@(lane?.Image ?? string.Empty)"
+                            ExpandEnabled="@Expand.Enabled"
+                            ExpandSeconds="@Expand.DurationSeconds" />
+    }
+</div>
+
+@code {
+    /// <summary>Picks of the team.</summary>
+    [Parameter, EditorRequired] public ChampSelectTeamData Team { get; set; } = default!;
+
+    /// <summary>The team as it is applied (custom names and pictures of the players).</summary>
+    [Parameter, EditorRequired] public TeamData Identity { get; set; } = default!;
+
+    /// <summary>Style of the team (side, background and style of each pick).</summary>
+    [Parameter, EditorRequired] public ChampSelectTeamStyle TeamStyle { get; set; } = default!;
+
+    /// <summary>Effect of a pick that is locked in.</summary>
+    [Parameter, EditorRequired] public ChampSelectExpandStyle Expand { get; set; } = default!;
+}

@@ -1,0 +1,118 @@
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+@implements IDisposable
+@inject ChampSelectDataService DataService
+
+@* ---------------- Champion pick: a column with the name written upright and the lane at the bottom ---------------- *@
+<div class="champion @(_expanded ? "expanded" : string.Empty)" style="@PickStyle.BorderImage;">
+    <div class="image-wrapper">
+        @* ---------------- Player or champion picture ---------------- *@
+        <Image Class="background" Img="new(PlayerImage)" />
+        <Image Class="background" Img="new(DataService.GetChampionSplash(Pick.ChampionId))" />
+
+        @* ---------------- Picking ---------------- *@
+        @if (Pick.IsPicking)
+        {
+            <Blink Class="blink" Color="@PickStyle.BlinkColor" />
+        }
+    </div>
+
+    <div class="infos">
+        @* ---------------- Summoner Name ---------------- *@
+        <Txt Class="summoner-name" Text="@PickStyle.Name.ToText(PlayerName)" />
+
+        @* ---------------- Lane ---------------- *@
+        @if (PickStyle.ShowLane)
+        {
+            <Image Class="lane" Img="new(PickStyle.LaneImage)" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChampSelectPickData Pick { get; set; } = default!;
+    [Parameter, EditorRequired] public ChampSelectPickStyle PickStyle { get; set; } = default!;
+
+    /// <summary>Name shown: the custom name of the team or the name of the player.</summary>
+    [Parameter, EditorRequired] public string PlayerName { get; set; } = string.Empty;
+
+    /// <summary>Path of the picture of the player.</summary>
+    [Parameter] public string PlayerImage { get; set; } = string.Empty;
+
+    /// <summary>The column gets wider for a while when the pick is locked in.</summary>
+    [Parameter] public bool ExpandEnabled { get; set; } = true;
+
+    /// <summary>How long the column stays wider, in seconds.</summary>
+    [Parameter] public int ExpandSeconds { get; set; } = 5;
+
+    private bool _expanded;
+    private bool _initialized;
+    private bool _wasLocked;
+    private CancellationTokenSource? _collapse;
+
+    protected override void OnParametersSet()
+    {
+        // A pick is locked in when it has a champion and the player is not choosing any more
+        bool locked = Pick.ChampionId != 0 && !Pick.IsPicking;
+
+        // The picks already locked in when the overlay is opened do not get wider: only a pick locked in while the overlay is shown does
+        if (!_initialized)
+        {
+            _initialized = true;
+            _wasLocked = locked;
+            return;
+        }
+
+        if (locked && !_wasLocked && ExpandEnabled)
+            StartExpand();
+        else if (!locked || !ExpandEnabled)
+            StopExpand();
+
+        _wasLocked = locked;
+    }
+
+    private void StartExpand()
+    {
+        StopExpand();
+        _expanded = true;
+
+        CancellationTokenSource collapse = new();
+        _collapse = collapse;
+        _ = CollapseAfter(TimeSpan.FromSeconds(Math.Max(1, ExpandSeconds)), collapse.Token);
+    }
+
+    private async Task CollapseAfter(TimeSpan delay, CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(delay, token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        _expanded = false;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The overlay was closed while the column was wider
+        }
+    }
+
+    private void StopExpand()
+    {
+        _collapse?.Cancel();
+        _collapse?.Dispose();
+        _collapse = null;
+        _expanded = false;
+    }
+
+    public void Dispose()
+    {
+        StopExpand();
+    }
+}

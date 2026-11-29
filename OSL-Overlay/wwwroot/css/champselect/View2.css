@@ -1,0 +1,517 @@
+/*
+    Champion select view 2 (canvas 3840 x 2160, the bar is at the bottom):
+*/
+.champ-select-2 {
+    height: 2160px;
+    width: 3840px;
+    position: relative;
+    overflow: hidden;
+}
+
+    /* ---------------- Coach and bans ---------------- */
+    .champ-select-2 .top-bg {
+        position: absolute;
+        top: 1425px;
+        width: 750px;
+        height: 145px;
+    }
+
+        .champ-select-2 .top-bg.blue-side {
+            left: 0;
+        }
+
+        .champ-select-2 .top-bg.red-side {
+            left: 3090px;
+        }
+
+    .champ-select-2 .coach {
+        position: absolute;
+        top: 1361px;
+        width: 816px;
+        height: 64px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        font-size: 38px;
+        text-transform: uppercase;
+    }
+
+        .champ-select-2 .coach.blue-side {
+            left: 0;
+            justify-content: flex-start;
+        }
+
+        .champ-select-2 .coach.red-side {
+            left: 3024px;
+            justify-content: flex-end;
+        }
+
+        .champ-select-2 .coach .coach-text,
+        .champ-select-2 .coach .coach-name {
+            font-weight: bold;
+            white-space: nowrap;
+            padding: 0 8px;
+        }
+
+        .champ-select-2 .coach.blue-side .coach-text {
+            margin-left: 12px;
+        }
+
+        .champ-select-2 .coach.red-side .coach-name {
+            margin-right: 12px;
+        }
+
+    .champ-select-2 .ban {
+        position: absolute;
+        top: 1425px;
+        width: 816px;
+        height: 146px;
+        display: flex;
+        gap: 4px;
+    }
+
+        .champ-select-2 .ban.blue-side {
+            left: 0;
+            justify-content: flex-start;
+        }
+
+            .champ-select-2 .ban.blue-side .champion:nth-child(4) {
+                margin-left: 70px;
+            }
+
+        .champ-select-2 .ban.red-side .champion:nth-child(4) {
+            margin-right: 70px;
+        }
+
+        /* Red bans: the first one is on the right */
+        .champ-select-2 .ban.red-side {
+            left: 3024px;
+            justify-content: flex-start;
+            flex-direction: row-reverse;
+        }
+
+        .champ-select-2 .ban .champion {
+            height: 146px;
+            width: 146px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .champ-select-2 .ban .champion .champion-ban {
+                position: absolute;
+                inset: 0;
+                height: 100%;
+                width: 100%;
+                display: block;
+                object-fit: cover;
+                z-index: 1;
+            }
+
+                .champ-select-2 .ban .champion .champion-ban .image-img {
+                    height: 100%;
+                    width: 100%;
+                    object-fit: cover;
+                }
+
+            .champ-select-2 .ban .champion .champion-blink {
+                position: absolute;
+                inset: 0;
+                z-index: 2;
+                animation-duration: 1.5s;
+                animation-name: banBlink;
+                animation-iteration-count: infinite;
+            }
+
+            .champ-select-2 .ban .champion .champion-grey {
+                position: absolute;
+                inset: 0;
+                z-index: 3;
+            }
+
+            .champ-select-2 .ban .champion .champion-completed-image .image-img {
+                height: 100%;
+                width: 100%;
+            }
+
+            .champ-select-2 .ban .champion .champion-completed-image,
+            .champ-select-2 .ban .champion .champion-completed-line,
+            .champ-select-2 .ban .champion .champion-completed-cross {
+                position: absolute;
+                inset: 0;
+                z-index: 4;
+            }
+
+                .champ-select-2 .ban .champion .champion-completed-line::before,
+                .champ-select-2 .ban .champion .champion-completed-line::after {
+                    content: "";
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: var(--cross-line-width);
+                    height: var(--cross-line-height);
+                    transform: translate(-50%, -50%) rotate(var(--cross-line-rotate));
+                    background: currentColor;
+                }
+
+                .champ-select-2 .ban .champion .champion-completed-cross::before,
+                .champ-select-2 .ban .champion .champion-completed-cross::after {
+                    content: "";
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: var(--cross-line-width);
+                    height: var(--cross-line-height);
+                    transform: translate(-50%, -50%) rotate(-45deg);
+                    background: currentColor;
+                }
+
+                .champ-select-2 .ban .champion .champion-completed-cross::after {
+                    transform: translate(-50%, -50%) rotate(45deg);
+                }
+
+    /* ---------------- Timer: thin bar centered, in its own strip between the bans and the picks ---------------- */
+    .champ-select-2 .timer-bar {
+        position: absolute;
+        top: 1570px;
+        /*left: 1070px;*/
+        width: 100%;
+        height: 14px;
+        /*max-width: 1700px;*/
+        max-height: 14px;
+        overflow: hidden;
+        contain: layout paint;
+        z-index: 6;
+    }
+
+        .champ-select-2 .timer-bar .timer-fill {
+            width: 100%;
+            height: 14px;
+            transform: scaleX(var(--progress, 1));
+            transition: transform 0.16s linear;
+        }
+
+        .champ-select-2 .timer-bar.right-to-left .timer-fill {
+            transform-origin: right center;
+        }
+
+        .champ-select-2 .timer-bar.left-to-right .timer-fill {
+            transform-origin: left center;
+        }
+
+        .champ-select-2 .timer-bar.center .timer-fill,
+        .champ-select-2 .timer-bar.center-outside .timer-fill {
+            transform-origin: center center;
+        }
+
+    /* ---------------- Picks ---------------- */
+    .champ-select-2 .picks {
+        position: absolute;
+        top: 1584px;
+        left: 0;
+        width: 3840px;
+        height: 576px;
+        display: flex;
+        justify-content: space-between; /* blue left, red right */
+    }
+
+        .champ-select-2 .picks > .blue-side,
+        .champ-select-2 .picks > .red-side {
+            height: 576px;
+            width: 1580px;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Reverse display, as in the view 1 */
+        .champ-select-2 .picks > .red-side {
+            flex-direction: row-reverse;
+        }
+
+            /* A column is 316 px wide. When a pick is locked in, its column gets wider and the others of the team get narrower. */
+            .champ-select-2 .picks > .blue-side .champion,
+            .champ-select-2 .picks > .red-side .champion {
+                flex: 0 1 316px;
+                min-width: 0;
+                height: 576px;
+                position: relative;
+                overflow: hidden;
+                box-sizing: border-box;
+                transition: flex-basis var(--expand-ms, 500ms) ease;
+            }
+
+                .champ-select-2 .picks > .blue-side .champion.expanded,
+                .champ-select-2 .picks > .red-side .champion.expanded {
+                    flex-basis: var(--expand-width, 630px);
+                }
+
+        .champ-select-2 .picks .champion .image-wrapper {
+            position: absolute;
+            inset: 0;
+        }
+
+            /* Darker at the bottom so the name stays readable */
+            .champ-select-2 .picks .champion .image-wrapper::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 55%;
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+                z-index: 3;
+                pointer-events: none;
+            }
+
+        .champ-select-2 .picks .champion .background {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+            .champ-select-2 .picks .champion .background .image-img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                object-position: 50% 20%;
+                display: block;
+            }
+
+        .champ-select-2 .picks .champion .blink {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            animation-duration: 1.5s;
+            animation-name: pickBlink;
+            animation-iteration-count: infinite;
+            transition: none;
+        }
+
+        /* Name (written upright, from the bottom to the top) and lane at the bottom of the column */
+        .champ-select-2 .picks .champion .infos {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 460px;
+            padding: 0 24px 28px 24px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 4;
+        }
+
+        .champ-select-2 .picks > .red-side .champion .infos {
+            flex-direction: row-reverse;
+        }
+
+        .champ-select-2 .picks .champion .infos .summoner-name {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            max-height: 440px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 60px;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px black;
+        }
+
+        .champ-select-2 .picks .champion .infos .lane {
+            flex: none;
+            width: 90px;
+            height: 90px;
+        }
+
+            .champ-select-2 .picks .champion .infos .lane .image-img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
+            }
+
+    /* ---------------- Center block (class center-block: 'center' is also the direction class of the timer bar) ---------------- */
+    .champ-select-2 .center-block {
+        position: relative;
+        flex: 0 0 680px;
+        height: 576px;
+    }
+
+        .champ-select-2 .center-block .phase {
+            position: absolute;
+            top: 18px;
+            left: 0;
+            width: 100%;
+            font-size: 38px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .champ-select-2 .center-block .team {
+            position: absolute;
+            top: 0;
+            width: 340px;
+            height: 576px;
+        }
+
+            .champ-select-2 .center-block .team.blue-side {
+                left: 0;
+            }
+
+            .champ-select-2 .center-block .team.red-side {
+                left: 340px;
+            }
+
+            .champ-select-2 .center-block .team .team-logo {
+                position: absolute;
+                top: 235px;
+                left: 90px;
+                width: 160px;
+                height: 160px;
+            }
+
+                .champ-select-2 .center-block .team .team-logo .image-img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                    display: block;
+                }
+
+            .champ-select-2 .center-block .team .team-name {
+                position: absolute;
+                top: 385px;
+                left: 0;
+                width: 100%;
+                font-size: 34px;
+                font-weight: bold;
+                text-align: center;
+            }
+
+            .champ-select-2 .center-block .team .team-tag {
+                position: absolute;
+                top: 418px;
+                left: 0;
+                width: 100%;
+                font-size: 90px;
+                line-height: 1.1;
+                font-weight: bold;
+                text-align: center;
+                text-transform: uppercase;
+            }
+
+            .champ-select-2 .center-block .team .bo-graphic {
+                position: absolute;
+                top: 100px;
+                display: flex;
+                column-gap: 10px;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .champ-select-2 .center-block .team.red-side .bo-graphic {
+                flex-direction: row-reverse;
+            }
+
+            .champ-select-2 .center-block .team .bo-graphic .bo-graphic-slot {
+                flex: 0 0 50px;
+                height: 28px;
+                box-sizing: border-box;
+                filter: grayscale(60%);
+            }
+
+        /* Who is picking or banning, on one line under the best of: "Blue side ◄ 2nd pick" or "2nd pick ► Red side".
+           The arrow is at the center of the block and points to the team that is acting. */
+        .champ-select-2 .center-block .turn-left,
+        .champ-select-2 .center-block .turn-right,
+        .champ-select-2 .center-block .turn-arrow {
+            position: absolute;
+            top: 152px;
+            font-size: 32px;
+            line-height: 1.2;
+            font-weight: bold;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+
+        .champ-select-2 .center-block .turn-left {
+            right: calc(50% + 28px);
+            width: 300px;
+            text-align: center;
+        }
+
+        .champ-select-2 .center-block .turn-right {
+            left: calc(50% + 28px);
+            width: 300px;
+            text-align: center;
+        }
+
+        .champ-select-2 .center-block .turn-arrow {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .champ-select-2 .center-block .event-logo {
+            position: absolute;
+            top: 255px;
+            left: 280px;
+            width: 120px;
+            height: 120px;
+        }
+
+            .champ-select-2 .center-block .event-logo .image-img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
+            }
+
+        .champ-select-2 .center-block .patch {
+            position: absolute;
+            bottom: 14px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: baseline;
+            column-gap: 16px;
+        }
+
+            .champ-select-2 .center-block .patch .patch-text,
+            .champ-select-2 .center-block .patch .version {
+                font-size: 34px;
+                font-weight: bold;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+@keyframes pickBlink {
+    0% {
+        opacity: 1;
+    }
+
+    40% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes banBlink {
+    0% {
+        opacity: 1;
+    }
+
+    40% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
