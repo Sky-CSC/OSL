@@ -1,24 +1,20 @@
-@page "/endgame"
-@using OSL_Overlay.GameFlow.EndGame
-@inject EndGameState EndGameState
+@page "/endgame/config"
+@using OSL_Overlay.Features.EndGame.Data
+@inherits OverlayView
+@inject EndGameDataService DataService
 @inject ISnackbar Snackbar
-@implements IDisposable
 
 @* ---------------- End game management ---------------- *@
 <PageTitle>OSL-Overlay - EndGame</PageTitle>
-
-<style>
-    .section {
-        scroll-margin-top: 10vh;
-    }
-</style>
 
 <PageHeader Title="End Game" Subtitle="Statistics of a finished game: enter the match id, then choose the statistic to show." />
 
 @* ---------------- Overlay links ---------------- *@
 <SectionCard Title="Overlay links" Caption="Add these addresses in your cast software.">
     <OverlayLink Title="End Game view 1" Path="endgame/view1" />
-    <MudButton Href="endgame/view1/custom" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">Customize the view</MudButton>
+    <MudButton Href="endgame/view1/customize" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">Customize the view</MudButton>
+    <OverlayLink Title="End Game view 2" Path="endgame/view2" />
+    <MudButton Href="endgame/view2/customize" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">Customize the view</MudButton>
 </SectionCard>
 
 @* ---------------- Match ---------------- *@
@@ -53,23 +49,23 @@
                Style="max-width:420px;"
                Value="_statistic"
                ValueChanged="OnStatisticChanged">
-        @foreach (string prop in EndGameState.ParticipantProperties)
+        @foreach (string prop in DataService.ParticipantProperties)
         {
             <MudSelectItem T="string" Value="@prop">@prop</MudSelectItem>
         }
     </MudSelect>
 
-    <MudText Typo="Typo.subtitle1" Class="mt-3 mb-2"><b>@EndGameState.Info.ChampionStats.Title.Txt</b></MudText>
+    <MudText Typo="Typo.subtitle1" Class="mt-3 mb-2"><b>@DataService.Data.StatisticTitle</b></MudText>
 
     <MudGrid Spacing="2">
         <MudItem xs="12" md="6">
             <MudPaper Outlined="true" Class="pa-3" Style="@($"border-top:4px solid {TeamColors.Blue};")">
                 <MudText Typo="Typo.subtitle1" Style="@($"color:{TeamColors.Blue};")"><b>Blue Team</b></MudText>
                 <MudStack Spacing="1" Class="mt-1">
-                    @foreach (var player in EndGameState.Info.ChampionStats.BlueTeam)
+                    @foreach (var player in DataService.Data.BluePlayers)
                     {
                         <MudPaper Class="pa-2" Elevation="0" Style="background:#0B849E1F; border-radius:8px;">
-                            <MudText>@player.Stat.Txt</MudText>
+                            <MudText>@player.Stat</MudText>
                         </MudPaper>
                     }
                 </MudStack>
@@ -79,10 +75,10 @@
             <MudPaper Outlined="true" Class="pa-3" Style="@($"border-top:4px solid {TeamColors.Red};")">
                 <MudText Typo="Typo.subtitle1" Style="@($"color:{TeamColors.Red};")"><b>Red Team</b></MudText>
                 <MudStack Spacing="1" Class="mt-1">
-                    @foreach (var player in EndGameState.Info.ChampionStats.RedTeam)
+                    @foreach (var player in DataService.Data.RedPlayers)
                     {
                         <MudPaper Class="pa-2" Elevation="0" Style="background:#BE1E371F; border-radius:8px;">
-                            <MudText>@player.Stat.Txt</MudText>
+                            <MudText>@player.Stat</MudText>
                         </MudPaper>
                     }
                 </MudStack>
@@ -91,31 +87,26 @@
     </MudGrid>
 </SectionCard>
 
+@* ---------------- Preview ---------------- *@
+<SectionCard Title="Preview view 1" Caption="Current state of the overlay (view 1).">
+    <OverlayPreview Url="endgame/view1" Width="3840" Height="2160" />
+</SectionCard>
+<SectionCard Title="Preview view 2" Caption="Current state of the overlay (view 2).">
+    <OverlayPreview Url="endgame/view2" Width="3840" Height="2160" />
+</SectionCard>
+
 @code {
     private string _idMatch = string.Empty;
     private string? _statistic;
     private bool _loading;
 
-    protected override void OnInitialized()
-    {
-        EndGameState.OnChange += OnServiceChanged;
-    }
-
-    private void OnServiceChanged()
-    {
-        _ = InvokeAsync(StateHasChanged);
-    }
-
-    public void Dispose()
-    {
-        EndGameState.OnChange -= OnServiceChanged;
-    }
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService];
 
     private void OnStatisticChanged(string? selected)
     {
         _statistic = selected;
         if (!string.IsNullOrEmpty(selected))
-            EndGameState.UpdateTotalInfo(selected);
+            DataService.UpdateTotalInfo(selected);
     }
 
     public async Task SetIdMatch()
@@ -126,8 +117,8 @@
         _loading = true;
         try
         {
-            await EndGameState.CustomSetMatch(idMatch);
-            await EndGameState.CustomSetTimeline(idMatch);
+            await DataService.CustomSetMatch(idMatch);
+            await DataService.CustomSetTimeline(idMatch);
         }
         catch (Exception ex)
         {
