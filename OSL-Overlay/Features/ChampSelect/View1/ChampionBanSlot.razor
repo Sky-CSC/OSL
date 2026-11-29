@@ -1,0 +1,30 @@
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+@inject ChampSelectDataService DataService
+
+@* ---------------- Bans ---------------- *@
+<div class="champion">
+    @* ---------------- Background image ban ---------------- *@
+    <Image Class="champion-ban" Img="new(BanStyle.BanImage, BanStyle.BackgroundColor, BanStyle.BorderBanning)" />
+    <Image Class="champion-ban" Img="new(DataService.GetChampionSquare(Ban.ChampionId), border: BanStyle.BorderBanning)" />
+
+    @* ---------------- Is Banning ---------------- *@
+    @if (Ban.IsBanning)
+    {
+        <Blink Class="champion-blink" Color="@BanStyle.BlinkColor" />
+    }
+
+    @* ---------------- Cross picture if ban completed ---------------- *@
+    @if (Ban.IsCompleted)
+    {
+        <div class="champion-grey" style="background:@BanStyle.Greyscale"></div>
+        <Image Class="champion-completed-image" Img="@BanStyle.Cross.Image" />
+        <div class="champion-completed-line" style="color:@BanStyle.Cross.GraphicLineColor; @BanStyle.BorderCompleted; --cross-line-width:@BanStyle.Cross.Width; --cross-line-height:@BanStyle.Cross.Height; --cross-line-rotate:@BanStyle.Cross.Rotate" />
+        <div class="champion-completed-cross" style="color:@BanStyle.Cross.GraphicCrossColor; @BanStyle.BorderCompleted; --cross-line-width:@BanStyle.Cross.Width; --cross-line-height:@BanStyle.Cross.Height; --cross-line-rotate:@BanStyle.Cross.Rotate" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChampSelectBanData Ban { get; set; } = default!;
+    [Parameter, EditorRequired] public ChampSelectBanStyle BanStyle { get; set; } = default!;
+}

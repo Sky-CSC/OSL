@@ -1,0 +1,20 @@
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+
+@* ---------------- Bans ---------------- *@
+<div class="ban @Class">
+    @for (int i = 0; i < Team.Bans.Count; i++)
+    {
+        <ChampionBanSlot Ban="@Team.Bans[i]" BanStyle="@TeamStyle.BanAt(i)" />
+    }
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = "blue-side";
+
+    /// <summary>Bans of the team.</summary>
+    [Parameter, EditorRequired] public ChampSelectTeamData Team { get; set; } = default!;
+
+    /// <summary>Style of the team (the style of each ban).</summary>
+    [Parameter, EditorRequired] public ChampSelectTeamStyle TeamStyle { get; set; } = default!;
+}

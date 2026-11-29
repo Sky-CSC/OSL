@@ -1,0 +1,50 @@
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+@inject ChampSelectDataService DataService
+
+@* ---------------- Champion pick ---------------- *@
+<div class="champion" style="@PickStyle.BorderImage;">
+    @* ---------------- Player or champion picture ---------------- *@
+    <div class="image-wrapper">
+        <Image Class="background" Img="new(PlayerImage)" />
+        <Image Class="background" Img="new(DataService.GetChampionSplash(Pick.ChampionId))" />
+        @* ---------------- Piking or banning ---------------- *@
+        @if (Pick.IsPicking)
+        {
+            <Blink class="blink" Color="@PickStyle.BlinkColor" />
+        }
+
+        @* ---------------- Lane ---------------- *@
+        @if (PickStyle.ShowLane && Pick.IsPicking)
+        {
+            <Image Class="overlay lane" Img="new(PickStyle.LaneImage)" />
+        }
+    </div>
+
+    @* ---------------- Summoner Spells ---------------- *@
+    @if (PickStyle.ShowSummonerSpells)
+    {
+        <SummonerSpells Class="overlay spells" Spell1="@Pick.Spell1" Spell2="@Pick.Spell2" />
+    }
+
+    @* ---------------- Summoner Name ---------------- *@
+    <Txt Class="summoner-name" Text="@PickStyle.Name.ToText(PlayerName)" />
+
+    @* ---------------- Summoner Action ---------------- *@
+    <Txt Class="overlay action" Text="@PickStyle.Action.ToText(string.Empty)" />
+
+    @* ---------------- Champion Stats ---------------- *@
+    @* <ChampionStats PickText="@PickText" BanText="@BanText" WinText="@WinText" ChampionName="@ChampionName" /> *@
+
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChampSelectPickData Pick { get; set; } = default!;
+    [Parameter, EditorRequired] public ChampSelectPickStyle PickStyle { get; set; } = default!;
+
+    /// <summary>Name shown: the custom name of the team or the name of the player.</summary>
+    [Parameter, EditorRequired] public string PlayerName { get; set; } = string.Empty;
+
+    /// <summary>Path of the picture of the player.</summary>
+    [Parameter] public string PlayerImage { get; set; } = string.Empty;
+}

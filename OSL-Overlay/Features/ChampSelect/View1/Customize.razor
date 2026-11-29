@@ -1,0 +1,516 @@
+@page "/champselect/view1/customize"
+@using OSL_Overlay.Features.ChampSelect.Style
+@inherits OverlayView
+@inject StyleStore<ChampSelectView1Style> ViewStyle
+
+@* ---------------- Champ select View1 management ---------------- *@
+<PageTitle>OSL-Overlay - ChampSelect - View1 - Customize</PageTitle>
+
+<PageHeader Title="Champ Select management" Subtitle="Customize the style of the overlay. Choose a file, change the settings, then save." />
+
+@* ---------------- Choose file style to use ---------------- *@
+<div class="mb-4">
+    <StyleManager RelativePath="styles/champselect/view1"
+                  CurrentFile="@ViewStyle.CurrentFile"
+                  OnSave="HandleSave"
+                  OnFileSelected="HandleFileSelected" />
+</div>
+
+<CustomizeWorkspace PreviewUrl="champselect/view1" PreviewWidth="3840" PreviewHeight="2160" PreviewCropTop="1380">
+    <CustomizeGroup Title="Backgrounds" Caption="Color or image behind the whole overlay, and behind the area that holds the picks." Icon="@Icons.Material.Filled.Palette" Keywords="background image overlay picks area">
+        <FieldGrid MinWidth="280">
+            <StyleFieldEditor Label="Overlay background"
+                              Type="background"
+                              Value="@CurrentStyle.Background"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Background = val, v)" />
+        </FieldGrid>
+        <FieldGrid MinWidth="280">
+            <StyleFieldEditor Label="Picks area background"
+                              Type="background"
+                              Value="@CurrentStyle.TeamsBackground"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.TeamsBackground = val, v)" />
+        </FieldGrid>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Picks" Caption="Background behind the champions, color they blink with while chosen, and their border." Icon="@Icons.Material.Filled.Image" Keywords="champion blink border background pick">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            <MudText Typo="Typo.subtitle2" Class="mb-1">Champion background</MudText>
+            <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@team.Background"
+                                  ValueChanged="v => OnStyleChanged(val => team.Background = val, v)"
+                                  BorderColor="@accent" />
+            </FieldGrid>
+            <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">Blink while picking</MudText>
+            <FieldGrid>
+                @for (int i = 0; i < team.Picks.Count; i++)
+                {
+                    var index = i;
+                    <StyleFieldEditor Label="@($"Champion {index + 1}")"
+                                      Type="background"
+                                      Value="@team.Picks[index].BlinkColor"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].BlinkColor = val, v)"
+                                      BorderColor="@accent" />
+                }
+            </FieldGrid>
+            <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">Champion border</MudText>
+            <FieldGrid>
+                @for (int i = 0; i < team.Picks.Count; i++)
+                {
+                    var index = i;
+                    <StyleFieldEditor Label="@($"Champion {index + 1}")"
+                                      Type="border"
+                                      Value="@team.Picks[index].BorderImage"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].BorderImage = val, v)"
+                                      BorderColor="@accent" />
+                }
+            </FieldGrid>
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Summoner names" Caption="Background, border and text color of each player name." Icon="@Icons.Material.Filled.Person" Keywords="name text color background border">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            @for (int i = 0; i < team.Picks.Count; i++)
+            {
+                var index = i;
+                <MudText Typo="Typo.subtitle2" Class="@(index == 0 ? "mb-1" : "mt-3 mb-1")">Player @(index + 1)</MudText>
+                <FieldGrid>
+                    <StyleFieldEditor Label="Background"
+                                      Type="background"
+                                      Value="@team.Picks[index].Name.Background"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].Name.Background = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Border"
+                                      Type="border"
+                                      Value="@team.Picks[index].Name.Border"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].Name.Border = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Text color"
+                                      Type="color"
+                                      Value="@team.Picks[index].Name.Color"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].Name.Color = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Text font"
+                                      Type="font"
+                                      Value="@team.Picks[index].Name.Font"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].Name.Font = val, v)"
+                                      BorderColor="@accent" />
+                </FieldGrid>
+            }
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Summoner spells" Caption="Show or hide the summoner spells next to each player." Icon="@Icons.Material.Filled.Bolt" Keywords="spell show hide">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            <FieldGrid MinWidth="200">
+                @for (int i = 0; i < team.Picks.Count; i++)
+                {
+                    var index = i;
+                    <StyleFieldEditor Label="@($"Show spells of player {index + 1} ?")"
+                                      Type="checkbox"
+                                      Value="@team.Picks[index].ShowSummonerSpells.ToString()"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].ShowSummonerSpells = val, v)"
+                                      BorderColor="@accent" />
+                }
+            </FieldGrid>
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Lanes" Caption="Show the lane icon of each player and choose its image." Icon="@Icons.Material.Filled.Layers" Keywords="lane position image">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            @for (int i = 0; i < team.Picks.Count; i++)
+            {
+                var index = i;
+                <MudText Typo="Typo.subtitle2" Class="@(index == 0 ? "mb-1" : "mt-3 mb-1")">Player @(index + 1)</MudText>
+                <FieldGrid>
+                    <StyleFieldEditor Label="Show lane image ?"
+                                      Type="checkbox"
+                                      Value="@team.Picks[index].ShowLane.ToString()"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].ShowLane = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Lane image"
+                                      Type="image"
+                                      Value="@team.Picks[index].LaneImage"
+                                      ValueChanged="v => OnStyleChanged(val => team.Picks[index].LaneImage = val, v)"
+                                      DirectoryPath="@LanePath(index)"
+                                      BorderColor="@accent" />
+                </FieldGrid>
+            }
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Bans" Caption="Slot, borders and cross drawn on each banned champion." Icon="@Icons.Material.Filled.Block" Keywords="ban cross border blink grey">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            @for (int i = 0; i < team.Bans.Count; i++)
+            {
+                var index = i;
+                <MudText Typo="Typo.subtitle2" Class="@(index == 0 ? "mb-1" : "mt-3 mb-1")">Ban @(index + 1)</MudText>
+                <FieldGrid MinWidth="200">
+                    <StyleFieldEditor Label="Background"
+                                      Type="background"
+                                      Value="@team.Bans[index].BackgroundColor"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].BackgroundColor = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Image"
+                                      Type="image"
+                                      DirectoryPath="assets/bans"
+                                      Value="@team.Bans[index].BanImage"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].BanImage = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Border banning"
+                                      Type="border"
+                                      Value="@team.Bans[index].BorderBanning"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].BorderBanning = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Border complete"
+                                      Type="border"
+                                      Value="@team.Bans[index].BorderCompleted"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].BorderCompleted = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Blink"
+                                      Type="background"
+                                      Value="@team.Bans[index].BlinkColor"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].BlinkColor = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Grey scale"
+                                      Type="background"
+                                      Value="@team.Bans[index].Greyscale"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].Greyscale = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Cross image"
+                                      Type="image"
+                                      DirectoryPath="assets/bans"
+                                      Value="@team.Bans[index].Cross.Image.Path"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].Cross.Image.Path = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Line color"
+                                      Type="color"
+                                      Value="@team.Bans[index].Cross.GraphicLineColor"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].Cross.GraphicLineColor = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Cross color"
+                                      Type="color"
+                                      Value="@team.Bans[index].Cross.GraphicCrossColor"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].Cross.GraphicCrossColor = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Cross width"
+                                      Type="slider"
+                                      Value="@team.Bans[index].Cross.Width"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].Cross.Width = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Cross height"
+                                      Type="slider"
+                                      Value="@team.Bans[index].Cross.Height"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].Cross.Height = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Cross rotate"
+                                      Type="slider"
+                                      Value="@team.Bans[index].Cross.Rotate"
+                                      ValueChanged="v => OnStyleChanged(val => team.Bans[index].Cross.Rotate = val, v)"
+                                      BorderColor="@accent" />
+                </FieldGrid>
+            }
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Timer" Caption="Colors and direction of the timer bar of each team, and of the common one." Icon="@Icons.Material.Filled.Timer" Keywords="bar fill direction">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            <FieldGrid>
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@team.Timer.BarColor"
+                                  ValueChanged="v => OnStyleChanged(val => team.Timer.BarColor = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Fill"
+                                  Type="background"
+                                  Value="@team.Timer.FillColor"
+                                  ValueChanged="v => OnStyleChanged(val => team.Timer.FillColor = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Direction"
+                                  Type="timer"
+                                  Value="@team.Timer.Direction"
+                                  ValueChanged="v => OnStyleChanged(val => team.Timer.Direction = val, v)"
+                                  BorderColor="@accent" />
+            </FieldGrid>
+        </SideTabs>
+
+        <MudPaper Outlined="true" Class="pa-3 mt-3" Style="border-left: 5px solid var(--mud-palette-primary);">
+            <MudText Typo="Typo.subtitle1" Class="mb-2" Style="color:var(--mud-palette-primary);"><b>Common timer</b></MudText>
+            <FieldGrid>
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@CurrentStyle.CommonTimer.BarColor"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.CommonTimer.BarColor = val, v)" />
+                <StyleFieldEditor Label="Fill"
+                                  Type="background"
+                                  Value="@CurrentStyle.CommonTimer.FillColor"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.CommonTimer.FillColor = val, v)" />
+                <StyleFieldEditor Label="Direction"
+                                  Type="timer"
+                                  Value="@CurrentStyle.CommonTimer.Direction"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.CommonTimer.Direction = val, v)" />
+            </FieldGrid>
+        </MudPaper>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Coach" Caption="Box that shows the coach of each team." Icon="@Icons.Material.Filled.School" Keywords="coach">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            <FieldGrid>
+                <StyleFieldEditor Label="Show coach ?"
+                                  Type="checkbox"
+                                  Value="@team.Coach.Show.ToString()"
+                                  ValueChanged="v => OnStyleChanged(val => team.Coach.Show = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@team.Coach.Background"
+                                  ValueChanged="v => OnStyleChanged(val => team.Coach.Background = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Border"
+                                  Type="border"
+                                  Value="@team.Coach.Border"
+                                  ValueChanged="v => OnStyleChanged(val => team.Coach.Border = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Text color"
+                                  Type="color"
+                                  Value="@team.Coach.Text.Color"
+                                  ValueChanged="v => OnStyleChanged(val => team.Coach.Text.Color = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Text font"
+                                  Type="font"
+                                  Value="@team.Coach.Text.Font"
+                                  ValueChanged="v => OnStyleChanged(val => team.Coach.Text.Font = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Name color"
+                                  Type="color"
+                                  Value="@team.Coach.Name.Color"
+                                  ValueChanged="v => OnStyleChanged(val => team.Coach.Name.Color = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Name font"
+                                  Type="font"
+                                  Value="@team.Coach.Name.Font"
+                                  ValueChanged="v => OnStyleChanged(val => team.Coach.Name.Font = val, v)"
+                                  BorderColor="@accent" />
+            </FieldGrid>
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Teams" Caption="Logo and tag of each team." Icon="@Icons.Material.Filled.Groups" Keywords="logo tag">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            <FieldGrid MinWidth="200">
+                <StyleFieldEditor Label="Show logo ?"
+                                  Type="checkbox"
+                                  Value="@team.ShowLogo.ToString()"
+                                  ValueChanged="v => OnStyleChanged(val => team.ShowLogo = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Show tag ?"
+                                  Type="checkbox"
+                                  Value="@team.ShowTag.ToString()"
+                                  ValueChanged="v => OnStyleChanged(val => team.ShowTag = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Tag color"
+                                  Type="color"
+                                  Value="@team.Tag.Color"
+                                  ValueChanged="v => OnStyleChanged(val => team.Tag.Color = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Tag font"
+                                  Type="font"
+                                  Value="@team.Tag.Font"
+                                  ValueChanged="v => OnStyleChanged(val => team.Tag.Font = val, v)"
+                                  BorderColor="@accent" />
+            </FieldGrid>
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Best Of" Caption="Boxes that show the games won and still to play." Icon="@Icons.Material.Filled.EmojiEvents" Keywords="bo games won">
+        <SideTabs Context="side">
+            @{
+                var team = TeamOf(side);
+                string accent = TeamColors.Of(side);
+            }
+            <FieldGrid>
+                <StyleFieldEditor Label="Show bo ?"
+                                  Type="checkbox"
+                                  Value="@team.BoGraphic.Show.ToString()"
+                                  ValueChanged="v => OnStyleChanged(val => team.BoGraphic.Show = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Background win"
+                                  Type="background"
+                                  Value="@team.BoGraphic.Win.Background"
+                                  ValueChanged="v => OnStyleChanged(val => team.BoGraphic.Win.Background = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Border win"
+                                  Type="border"
+                                  Value="@team.BoGraphic.Win.Border"
+                                  ValueChanged="v => OnStyleChanged(val => team.BoGraphic.Win.Border = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Background undef"
+                                  Type="background"
+                                  Value="@team.BoGraphic.Undef.Background"
+                                  ValueChanged="v => OnStyleChanged(val => team.BoGraphic.Undef.Background = val, v)"
+                                  BorderColor="@accent" />
+                <StyleFieldEditor Label="Border undef"
+                                  Type="border"
+                                  Value="@team.BoGraphic.Undef.Border"
+                                  ValueChanged="v => OnStyleChanged(val => team.BoGraphic.Undef.Border = val, v)"
+                                  BorderColor="@accent" />
+            </FieldGrid>
+        </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Patch" Caption="Box that shows the game patch." Icon="@Icons.Material.Filled.Info" Keywords="version">
+        <FieldGrid>
+            <StyleFieldEditor Label="Show patch ?"
+                              Type="checkbox"
+                              Value="@CurrentStyle.Patch.Show.ToString()"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Patch.Show = val, v)" />
+            <StyleFieldEditor Label="Background"
+                              Type="background"
+                              Value="@CurrentStyle.Patch.BackgroundColor"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Patch.BackgroundColor = val, v)" />
+            <StyleFieldEditor Label="Border"
+                              Type="border"
+                              Value="@CurrentStyle.Patch.BorderColor"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Patch.BorderColor = val, v)" />
+            <StyleFieldEditor Label="Patch color"
+                              Type="color"
+                              Value="@CurrentStyle.Patch.PatchInfo.Color"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Patch.PatchInfo.Color = val, v)" />
+            <StyleFieldEditor Label="Patch font"
+                              Type="font"
+                              Value="@CurrentStyle.Patch.PatchInfo.Font"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Patch.PatchInfo.Font = val, v)" />
+            <StyleFieldEditor Label="Version color"
+                              Type="color"
+                              Value="@CurrentStyle.Patch.Version.Color"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Patch.Version.Color = val, v)" />
+            <StyleFieldEditor Label="Version font"
+                              Type="font"
+                              Value="@CurrentStyle.Patch.Version.Font"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Patch.Version.Font = val, v)" />
+        </FieldGrid>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Phase and VS" Caption="Texts that show the phase of the draft and the VS between the two teams." Icon="@Icons.Material.Filled.TextFields" Keywords="phase vs text font color">
+        <MudText Typo="Typo.subtitle2" Class="mb-1">Phase</MudText>
+        <FieldGrid>
+            <StyleFieldEditor Label="Phase color"
+                              Type="color"
+                              Value="@CurrentStyle.PhaseInfo.Phase.Color"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.PhaseInfo.Phase.Color = val, v)" />
+            <StyleFieldEditor Label="Phase font"
+                              Type="font"
+                              Value="@CurrentStyle.PhaseInfo.Phase.Font"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.PhaseInfo.Phase.Font = val, v)" />
+        </FieldGrid>
+        <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">VS</MudText>
+        <FieldGrid>
+            <StyleFieldEditor Label="Vs color"
+                              Type="color"
+                              Value="@CurrentStyle.Vs.Color"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Vs.Color = val, v)" />
+            <StyleFieldEditor Label="Vs font"
+                              Type="font"
+                              Value="@CurrentStyle.Vs.Font"
+                              ValueChanged="v => OnStyleChanged(val => CurrentStyle.Vs.Font = val, v)" />
+        </FieldGrid>
+    </CustomizeGroup>
+</CustomizeWorkspace>
+
+@code {
+    private ChampSelectView1Style CurrentStyle => ViewStyle.Current;
+
+    protected override IEnumerable<IChangeNotifier> Sources => [ViewStyle];
+
+    private ChampSelectTeamStyle TeamOf(int side) => side == 0 ? CurrentStyle.BlueTeam : CurrentStyle.RedTeam;
+
+    private static readonly string[] LanePaths =
+    [
+        "assets/positions/top",
+        "assets/positions/jungle",
+        "assets/positions/mid",
+        "assets/positions/adc",
+        "assets/positions/support"
+    ];
+
+    /// <summary>Folder of the images offered for the lane of a player (top by default).</summary>
+    private static string LanePath(int player) => player < LanePaths.Length ? LanePaths[player] : LanePaths[0];
+
+    /// <summary>
+    /// A setting is changed: the style store tells the overlays
+    /// </summary>
+    /// <param name="setter"></param>
+    /// <param name="newValue"></param>
+    private void OnStyleChanged(Action<string> setter, string newValue)
+    {
+        ViewStyle.Edit(_ => setter(newValue));
+    }
+
+    /// <summary>
+    /// A setting is changed: the style store tells the overlays
+    /// </summary>
+    /// <param name="setter"></param>
+    /// <param name="newValue"></param>
+    private void OnStyleChanged(Action<bool> setter, string newValue)
+    {
+        ViewStyle.Edit(_ => setter(Convert.ToBoolean(newValue)));
+    }
+
+    /// <summary>
+    /// Save file
+    /// </summary>
+    /// <param name="filePath"></param>
+    /// <returns></returns>
+    private Task HandleSave(string filePath)
+    {
+        // Saves in a NEW file
+        ViewStyle.Save(filePath);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Select file
+    /// </summary>
+    /// <param name="filePath"></param>
+    /// <returns></returns>
+    private Task HandleFileSelected(string filePath)
+    {
+        // Loads an existing style
+        ViewStyle.Load(filePath);
+        return Task.CompletedTask;
+    }
+
+}

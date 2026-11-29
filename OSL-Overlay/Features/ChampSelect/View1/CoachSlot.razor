@@ -1,0 +1,16 @@
+@using OSL_Overlay.Features.ChampSelect.Style
+
+@* ---------------- Display Coach ---------------- *@
+<div class="coach @Class" style="background:@CoachStyle.Background; @CoachStyle.Border">
+    <Txt Class="coach-text" Text="@CoachStyle.Text.ToText()" />
+    <Txt Class="coach-name" Text="@CoachStyle.Name.ToText(CoachName)"/>
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Name of the coach.</summary>
+    [Parameter, EditorRequired] public string CoachName { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public ChampSelectCoachStyle CoachStyle { get; set; } = default!;
+}

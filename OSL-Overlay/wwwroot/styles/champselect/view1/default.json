@@ -1,5 +1,5 @@
 {
-  "Background": "",
+  "Background": "none",
   "TeamsBackground": "linear-gradient(10deg, #010A13 0%, #010A13 100%)",
   "BlueTeam": {
     "Background": "linear-gradient(10deg, #063742 0%, #000000 100%)",
@@ -158,14 +158,14 @@
         "ShowSummonerSpells": false,
         "Spell1": "",
         "Spell2": "",
-        "IsPicking": false,
+        "IsPicking": true,
         "BlinkColor": "radial-gradient(circle, #00000000 25%, #0B849E 100%)",
         "Name": {
           "Txt": "Sky csc",
           "Font": "Spiegel",
           "Color": "#FFFFFF",
-          "Background": "",
-          "Border": "",
+          "Background": "none",
+          "Border": "none",
           "Align": ""
         },
         "Action": {
@@ -186,7 +186,7 @@
         "ShowSummonerSpells": false,
         "Spell1": "",
         "Spell2": "",
-        "IsPicking": false,
+        "IsPicking": true,
         "BlinkColor": "radial-gradient(circle, #00000000 25%, #0B849E 100%)",
         "Name": {
           "Txt": "",
@@ -235,7 +235,7 @@
       },
       {
         "PlayerImage": "data/teams/Skynet/adc.png",
-        "ChampionImage": "./assets/15.20/fr_fr/champions/30/skins/30000/splashe.png",
+        "ChampionImage": "",
         "BorderImage": "border-right: 5px solid #FFFFFF;",
         "ShowLane": true,
         "LaneImage": "assets/positions/adc/adc.png",

@@ -1,0 +1,17 @@
+@using OSL_Overlay.Features.ChampSelect.Style
+
+@* ---------------- Patch Info ---------------- *@
+<div class="patch" style="background:@PatchStyle.BackgroundColor; @PatchStyle.BorderColor">
+    <Txt Class="patch-text" Text="@PatchStyle.PatchInfo.ToText(PatchText)" />
+    <Txt Class="version" Text="@PatchStyle.Version.ToText(PatchVersion)" />
+</div>
+
+@code {
+    /// <summary>Text before the version (e.g. "Patch").</summary>
+    [Parameter, EditorRequired] public string PatchText { get; set; } = string.Empty;
+
+    /// <summary>Version of the patch.</summary>
+    [Parameter, EditorRequired] public string PatchVersion { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public ChampSelectPatchStyle PatchStyle { get; set; } = default!;
+}

@@ -1,0 +1,126 @@
+@page "/champselect/view1"
+@using OSL_Overlay.Features.Bo.Data
+@using OSL_Overlay.Features.ChampSelect.Data
+@using OSL_Overlay.Features.ChampSelect.Style
+@using OSL_Overlay.Features.Patch.Data
+@using OSL_Overlay.Features.Phase.Data
+@using OSL_Overlay.Features.Team.Data
+@using OSL_Overlay.Features.Vs.Data
+@layout OSL_Overlay.Components.Layout.EmptyLayout
+@inherits OverlayView
+@inject ChampSelectDataService DataService
+@inject TeamDataService TeamService
+@inject BoDataService BoService
+@inject PatchDataService PatchService
+@inject PhaseDataService PhaseService
+@inject VsDataService VsService
+@inject StyleStore<ChampSelectView1Style> ViewStyle
+
+<PageTitle>OSL-Overlay - ChampSelect - View1</PageTitle>
+
+<link rel="stylesheet" href="@Assets["css/champselect/View1.css"]" />
+
+@{
+    // Data and style are read once per render: the data is a snapshot
+    ChampSelectData data = DataService.Data;
+    ChampSelectView1Style style = ViewStyle.Current;
+    TeamData blue = TeamService.Blue;
+    TeamData red = TeamService.Red;
+    BoData blueBo = BoService.Blue;
+    BoData redBo = BoService.Red;
+    PatchData patch = PatchService.Data;
+    PhaseData phase = PhaseService.Data;
+    VsData vs = VsService.Data;
+}
+
+@* ---------------- Champ select view1 ---------------- *@
+
+<div class="champ-select" style="background:@style.Background">
+    @* ---------------- Blue Ban ---------------- *@
+    <BanSlot Class="@style.BlueTeam.Side"
+             Team="@data.Blue"
+             TeamStyle="@style.BlueTeam" />
+
+    @* ---------------- Red Ban ---------------- *@
+    <BanSlot Class="@style.RedTeam.Side"
+             Team="@data.Red"
+             TeamStyle="@style.RedTeam" />
+
+    @* ---------------- Patch ---------------- *@
+    @if (style.Patch.Show)
+    {
+        <PatchSlot PatchText="@patch.Text"
+                   PatchVersion="@patch.Version"
+                   PatchStyle="@style.Patch" />
+    }
+
+    @* ---------------- Blue Coach ---------------- *@
+    @if (style.BlueTeam.Coach.Show)
+    {
+        <CoachSlot Class="@style.BlueTeam.Side"
+                   CoachName="@blue.Coach"
+                   CoachStyle="@style.BlueTeam.Coach" />
+    }
+
+    @* ---------------- Red Coach ---------------- *@
+    @if (style.RedTeam.Coach.Show)
+    {
+        <CoachSlot Class="@style.RedTeam.Side"
+                   CoachName="@red.Coach"
+                   CoachStyle="@style.RedTeam.Coach" />
+    }
+
+    @* ---------------- Blue Timer ---------------- *@
+    @if (data.Blue.Timer.Show)
+    {
+        <TimerBarSlot Duration="@data.Blue.Timer.Duration" TimerStyle="@style.BlueTeam.Timer" />
+    }
+
+    @* ---------------- Red Timer ---------------- *@
+    @if (data.Red.Timer.Show)
+    {
+        <TimerBarSlot Duration="@data.Red.Timer.Duration" TimerStyle="@style.RedTeam.Timer" />
+    }
+
+    @* ---------------- Common Timer ---------------- *@
+    @if (data.CommonTimer.Show)
+    {
+        <TimerBarSlot Duration="@data.CommonTimer.Duration" TimerStyle="@style.CommonTimer" />
+    }
+
+    @* ---------------- Picks ---------------- *@
+    <div class="picks" style="background:@style.TeamsBackground;">
+        @* Blue Team *@
+        <PlayersSlot Team="@data.Blue" Identity="@blue" TeamStyle="@style.BlueTeam" />
+        @* Red Team *@
+        <PlayersSlot Team="@data.Red" Identity="@red" TeamStyle="@style.RedTeam" />
+    </div>
+
+    @* ---------------- Blue Team Info ---------------- *@
+    <TeamSlot Class="@style.BlueTeam.Side"
+              ShowLogo="@style.BlueTeam.ShowLogo" Logo="@blue.Logo"
+              ShowName="@style.BlueTeam.ShowName" Name="@style.BlueTeam.Name.ToText(blue.Name)"
+              ShowTag="@style.BlueTeam.ShowTag" Tag="@style.BlueTeam.Tag.ToText(blue.Tag)"
+              ShowBo="@style.BlueTeam.BoGraphic.Show" BoGames="@blueBo.Games" BoWins="@blueBo.Wins"
+              WinBackground="@style.BlueTeam.BoGraphic.Win.Background" WinBorder="@style.BlueTeam.BoGraphic.Win.Border"
+              UndefBackground="@style.BlueTeam.BoGraphic.Undef.Background" UndefBorder="@style.BlueTeam.BoGraphic.Undef.Border" />
+
+    @* ---------------- Red Team Info ---------------- *@
+    <TeamSlot Class="@style.RedTeam.Side"
+              ShowLogo="@style.RedTeam.ShowLogo" Logo="@red.Logo"
+              ShowName="@style.RedTeam.ShowName" Name="@style.RedTeam.Name.ToText(red.Name)"
+              ShowTag="@style.RedTeam.ShowTag" Tag="@style.RedTeam.Tag.ToText(red.Tag)"
+              ShowBo="@style.RedTeam.BoGraphic.Show" BoGames="@redBo.Games" BoWins="@redBo.Wins"
+              WinBackground="@style.RedTeam.BoGraphic.Win.Background" WinBorder="@style.RedTeam.BoGraphic.Win.Border"
+              UndefBackground="@style.RedTeam.BoGraphic.Undef.Background" UndefBorder="@style.RedTeam.BoGraphic.Undef.Border" />
+
+    @* ---------------- Phase ---------------- *@
+    <Txt Class="phase" Text="@style.PhaseInfo.Phase.ToText(phase.Phase)" />
+
+    @* ---------------- Vs ---------------- *@
+    <Txt Class="vs" Text="@style.Vs.ToText(vs.Text)" />
+</div>
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService, ViewStyle, TeamService, BoService, PatchService, PhaseService, VsService];
+}
