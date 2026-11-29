@@ -1,5 +1,5 @@
 @page "/config/websocket"
-@using OSL_Overlay.WebSocketClient
+@using OSL_Overlay.Infrastructure.Server
 @using OSL_Utils.WebSocket
 @inject WebSocketClient WsClient
 @inject ISnackbar Snackbar
@@ -33,7 +33,7 @@
                          Style="width:140px;"
                          Value="@WebSocketConf.Port" ValueChanged="v => WebSocketConf.Port = v" />
     </MudStack>
-    <MudTextField T="string" Label="Token accepted by OSL-Server" Placeholder="michel=" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+    <MudTextField T="string" Label="Token accepted by OSL-Server" Placeholder="OSL Server Token" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                   Class="mt-2" Style="max-width:520px;"
                   InputType="@(_showToken ? InputType.Text : InputType.Password)"
                   Adornment="Adornment.End"

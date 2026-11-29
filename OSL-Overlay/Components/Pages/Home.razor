@@ -1,10 +1,10 @@
 @page "/"
 @using OSL_CDragon
-@using OSL_Overlay.GameFlow.Team
+@using OSL_Overlay.Features.Team.Data
 @using OSL_UI.Icons
 @implements IDisposable
 @inject CDragon Cdragon
-@inject TeamState TeamState
+@inject TeamDataService TeamService
 
 <PageTitle>OSL-Overlay - Home</PageTitle>
 
@@ -50,8 +50,8 @@
     <MudItem xs="12" md="4">
         <SectionCard Title="Teams" Caption="Teams shown in the overlays">
             <MudStack Spacing="1" AlignItems="AlignItems.Start">
-                <MudText Style="@($"color:{TeamColors.Blue};")"><b>@TeamLabel(TeamState.BlueInfo.Name, TeamState.BlueInfo.Tag, "Blue team")</b></MudText>
-                <MudText Style="@($"color:{TeamColors.Red};")"><b>@TeamLabel(TeamState.RedInfo.Name, TeamState.RedInfo.Tag, "Red team")</b></MudText>
+                <MudText Style="@($"color:{TeamColors.Blue};")"><b>@TeamLabel(TeamService.BlueInfo.Name, TeamService.BlueInfo.Tag, "Blue team")</b></MudText>
+                <MudText Style="@($"color:{TeamColors.Red};")"><b>@TeamLabel(TeamService.RedInfo.Name, TeamService.RedInfo.Tag, "Red team")</b></MudText>
                 <MudButton Href="team" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">Edit teams</MudButton>
             </MudStack>
         </SectionCard>
@@ -90,7 +90,7 @@
     <MudExpansionPanel Text="Requirements and documentation">
         <MudStack Spacing="1">
             <MudText>To use this application you need :</MudText>
-            <MudText>• <MudLink Href="https://github.com/Sky-CSC/OSL" Target="_blank">OSL-Server 2.1.3 or above</MudLink></MudText>
+            <MudText>• <MudLink Href="https://github.com/Sky-CSC/OSL" Target="_blank">OSL-Server 2.2.0 or above</MudLink></MudText>
             <MudText>• <MudLink Href="https://obsproject.com/fr" Target="_blank">OBS or equivalent</MudLink> (to display the overlays)</MudText>
             <MudText>
                 Full documentation :
@@ -126,7 +126,7 @@
     {
         Cdragon.Updated += Refresh;
         Cdragon.StatusChanged += OnStatusChanged;
-        TeamState.OnChange += Refresh;
+        TeamService.OnChange += Refresh;
     }
 
     // Raised from background threads
@@ -138,6 +138,6 @@
     {
         Cdragon.Updated -= Refresh;
         Cdragon.StatusChanged -= OnStatusChanged;
-        TeamState.OnChange -= Refresh;
+        TeamService.OnChange -= Refresh;
     }
 }
