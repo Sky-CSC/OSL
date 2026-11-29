@@ -1,5 +1,6 @@
 @using OSL_Utils.Version
 @inherits LayoutComponentBase
+@inject IJSRuntime JS
 @inject VersionInfo VersionInfo
 
 <MudThemeProvider Theme="@_theme" IsDarkMode="_isDarkMode" />
@@ -142,9 +143,17 @@
         _drawerOpen = !_drawerOpen;
     }
 
-    private void DarkModeToggle()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Tells the "connection lost" overlay which theme is used
+        if (firstRender)
+            await JS.InvokeVoidAsync("OSLReconnect.setTheme", _isDarkMode ? "dark" : "light");
+    }
+
+    private async Task DarkModeToggle()
     {
         _isDarkMode = !_isDarkMode;
+        await JS.InvokeVoidAsync("OSLReconnect.setTheme", _isDarkMode ? "dark" : "light");
     }
 
     public string DarkLightModeButtonIcon =>
