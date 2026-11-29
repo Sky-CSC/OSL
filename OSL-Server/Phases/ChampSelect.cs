@@ -30,9 +30,10 @@ namespace OSL_Server.Phases
                     _logger.Log(LoggingLevel.ERROR, "SyncChampSelectAsync()", "❌ Failed to retrieve champ select.");
                     return;
                 }
-                _logger.Log(LoggingLevel.INFO, "SyncChampSelectAsync()", $"📊 Champ Select : {gameflowPhase}");
+                // DEBUG: the champ select is read every second
+                _logger.Log(LoggingLevel.DEBUG, "SyncChampSelectAsync()", $"📊 Champ Select : {gameflowPhase}");
                 // Send champ select details to the WebSocket server
-                gameflowPhase = GameName(gameflowPhase);
+                gameflowPhase = await GameNameAsync(gameflowPhase);
                 await _wsServer.SetChampSelectAsync(gameflowPhase);
             }
             catch (Exception ex)
@@ -46,10 +47,10 @@ namespace OSL_Server.Phases
         /// </summary>
         /// <param name="gameflowPhase"></param>
         /// <returns></returns>
-        public ChampSelectSession GameName(ChampSelectSession gameflowPhase)
+        public async Task<ChampSelectSession> GameNameAsync(ChampSelectSession gameflowPhase)
         {
-            gameflowPhase.MyTeam = CheckTeamsSummonerNames(gameflowPhase.MyTeam);
-            gameflowPhase.TheirTeam = CheckTeamsSummonerNames(gameflowPhase.TheirTeam);
+            gameflowPhase.MyTeam = await CheckTeamsSummonerNamesAsync(gameflowPhase.MyTeam);
+            gameflowPhase.TheirTeam = await CheckTeamsSummonerNamesAsync(gameflowPhase.TheirTeam);
             return gameflowPhase;
         }
 
@@ -58,7 +59,7 @@ namespace OSL_Server.Phases
         /// </summary>
         /// <param name="team"></param>
         /// <returns></returns>
-        public List<ChampSelectPlayerSelection> CheckTeamsSummonerNames(List<ChampSelectPlayerSelection> team)
+        public async Task<List<ChampSelectPlayerSelection>> CheckTeamsSummonerNamesAsync(List<ChampSelectPlayerSelection> team)
         {
             foreach (var player in team)
             {
@@ -66,7 +67,7 @@ namespace OSL_Server.Phases
                 {
                     continue;
                 }
-                var summoner = _lcuEndpoints.GetSummonerByIdAsync(player.SummonerId).Result;
+                var summoner = await _lcuEndpoints.GetSummonerByIdAsync(player.SummonerId);
                 if (summoner != null)
                 {
                     player.GameName = summoner.GameName;
