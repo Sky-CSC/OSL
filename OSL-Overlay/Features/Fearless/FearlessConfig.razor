@@ -1,21 +1,15 @@
-@page "/fearless"
+@page "/fearless/config"
 @using OSL_CDragon
-@using OSL_Overlay.GameFlow.Fearless
+@using OSL_Overlay.Features.Fearless.Data
 @using OSL_RGDP.Schema.Riot
 @using OSL_RGDP.WebSocketResponse
 @using OSL_UI.Box
-@inject FearlessState FearlessState
+@inherits OverlayView
+@inject FearlessDataService DataService
 @inject CDragon _cdragon
 @inject ISnackbar Snackbar
-@implements IDisposable
 
 <PageTitle>OSL-Overlay - Fearless</PageTitle>
-
-<style>
-    .section {
-        scroll-margin-top: 10vh;
-    }
-</style>
 
 <PageHeader Title="Fearless" Subtitle="Champions banned from the games already played. Set the games in order." >
     <Actions>
@@ -27,11 +21,11 @@
 
 @* ---------------- Overlay links ---------------- *@
 <SectionCard Title="Overlay links" Caption="Add these addresses in your cast software.">
-    @if (FearlessState.FearlessList.Count == 0)
+    @if (DataService.Games.Count == 0)
     {
         <MudText Typo="Typo.body2" Class="mud-text-secondary">Set a game to get the links of the view 1.</MudText>
     }
-    @for (int i = 0; i < FearlessState.FearlessList.Count; i++)
+    @for (int i = 0; i < DataService.Games.Count; i++)
     {
         <OverlayLink Title="@($"View 1 - Game {i + 1} - Blue")" Path="@($"fearless/view1/{i}/0")" Accent="@TeamColors.Blue" />
         <OverlayLink Title="@($"View 1 - Game {i + 1} - Red")" Path="@($"fearless/view1/{i}/1")" Accent="@TeamColors.Red" />
@@ -45,7 +39,7 @@
 
 @* ---------------- Games ---------------- *@
 <SectionCard Title="Games" Caption="For each game, enter a match id or choose the champions manually.">
-    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Start" Class="mb-3">
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Start" Class="mb-3"> 
         <MudNumericField T="int" Label="Number of games" Variant="Variant.Outlined" Margin="Margin.Dense" Min="1" Max="7"
                          Style="width:170px;"
                          Value="@_nbFearlessMatch" ValueChanged="v => _nbFearlessMatch = v" />
@@ -61,9 +55,9 @@
     {
         int index = i;
         // A game can only be set after the previous ones, and only the last one can be deleted
-        bool disableAdd = index - 1 > FearlessState.FearlessList.Count;
-        bool disableDelete = index != FearlessState.FearlessList.Count;
-        var match = index <= FearlessState.FearlessList.Count ? FearlessState.FearlessList[index - 1] : null;
+        bool disableAdd = index - 1 > DataService.Games.Count;
+        bool disableDelete = index != DataService.Games.Count;
+        var match = GameAt(index);
 
         <MudPaper Outlined="true" Class="pa-3 mb-2">
             <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
@@ -76,14 +70,11 @@
                     }
                     else
                     {
-                        <MudText Typo="Typo.caption">@(match[0].IdMatch != "0" ? $"Match id {match[0].IdMatch}" : "Set manually")</MudText>
+                        <MudText Typo="Typo.caption">@(match.MatchId != 0 ? $"Match id {match.MatchId}" : "Set manually")</MudText>
                         <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap">
-                            @foreach (var team in match)
+                            @foreach (var championId in match.Blue.ChampionIds.Concat(match.Red.ChampionIds))
                             {
-                                @foreach (var champion in team.Champions)
-                                {
-                                    <img src="@champion.Image.Path" width="32" height="32" alt="champion" style="border-radius:4px;" />
-                                }
+                                <img src="@DataService.GetChampionImage(championId)" width="32" height="32" alt="champion" style="border-radius:4px;" />
                             }
                         </MudStack>
                     }
@@ -139,8 +130,7 @@
 
 @code {
     private string _idMatch = string.Empty;
-    private int _index = 0;
-    private int _nbFearlessMatch = 2;
+    private int _nbFearlessMatch = 3;
     private int _nbPlayer = 10;
 
     private List<OSL_CDragon.Schema.Champion?> _selectedChampions = Enumerable.Repeat<OSL_CDragon.Schema.Champion?>(null, 10).ToList();
@@ -157,7 +147,7 @@
 
         try
         {
-            await FearlessState.MatchIdModeAsync(idMatch, index);
+            await DataService.RequestMatchAsync(idMatch, index);
         }
         catch (Exception ex)
         {
@@ -196,50 +186,25 @@
         matchDto.Info = infoDto;
         FearlessMatchDto fearlessMatchDto = new(index, matchDto);
 
-        FearlessState.AddFearlessList(fearlessMatchDto);
+        DataService.SetGame(fearlessMatchDto);
     }
 
     public void DeleteFearlessIndex(int index)
     {
-        FearlessState.DeleteFearlessIndex(index);
+        DataService.DeleteGame(index);
     }
 
     public void ResetFearlessList()
     {
-        _index = 0;
-        FearlessState.ResetFearlessList();
+        DataService.Reset();
     }
 
-    private void OnStyleChanged(Action<string> setter, string newValue)
-    {
-        setter(newValue);
-        RefreshUI();
-    }
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService];
 
-    private void OnStyleChanged(Action<int> setter, string newValue)
+    /// <summary>Game of the series at a position (1 = first game), null if it is not set yet.</summary>
+    private FearlessGame? GameAt(int index)
     {
-        setter(Convert.ToInt32(newValue));
-        RefreshUI();
-    }
-
-    private void RefreshUI()
-    {
-        InvokeAsync(StateHasChanged);
-        FearlessState.NotifyStateChanged();
-    }
-
-    protected override void OnInitialized()
-    {
-        FearlessState.OnChange += OnServiceChanged;
-    }
-
-    private void OnServiceChanged()
-    {
-        _ = InvokeAsync(StateHasChanged);
-    }
-
-    public void Dispose()
-    {
-        FearlessState.OnChange -= OnServiceChanged;
+        var games = DataService.Games;
+        return index >= 1 && index <= games.Count ? games[index - 1] : null;
     }
 }
