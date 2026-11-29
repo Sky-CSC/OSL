@@ -1,52 +1,129 @@
 @page "/"
+@implements IDisposable
+@inject OSL_Server.WebSocketServer.WebSocketServer WsServer
+@inject OSL_Server.Services.LeagueClientState State
 
 <PageTitle>OSL-Server</PageTitle>
 
-<MudText Typo="Typo.h4" GutterBottom="true">OSL-Server</MudText>
+<PageHeader Title="OSL-Server"
+            Subtitle="Retrieves data from the League of Legends client and the Riot APIs, and sends it to OSL-Overlay." />
 
-<MudText Typo="Typo.body2">
-    This application allows you to retrieve data from the League of Legends client and various RIOT APIs.
-    It sends those informations to OSL-Overlay.
-</MudText>
-<br />
-<MudAlert Severity="Severity.Normal" ContentAlignment="HorizontalAlignment.Start">
-    You will find some information on this page, but the full documentation is available here:
-    <MudLink Href="https://doc.osl.sky-csc.fr" Target="_blank" Typo="Typo.body2" Color="Color.Primary">
-        <b>OSL web site documentation</b>
-    </MudLink>
-</MudAlert>
-<br />
-<MudText Typo="Typo.h5" GutterBottom="true">Requirements</MudText>
-<MudText Typo="Typo.body2">
-    <div class="doc-box doc-requirement">
-        <b>💻 To use this application you need :</b><br>
-        - <MudLink Href="https://www.leagueoflegends.com" Target="_blank">League of Legend client</MudLink>
-        <br />
-        - <MudLink Href="https://developer.riotgames.com/apis" Target="_blank">Riot Developer Api key</MudLink> 
-    </div>
-</MudText>
-<br />
-<MudText Typo="Typo.h5" GutterBottom="true">Pages</MudText>
+@* ---------------- Live state of the services ---------------- *@
+@{ var clients = WsServer.Clients; }
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="4">
+        <SectionCard Title="WebSocket" Caption="Connection with OSL-Overlay">
+            <StatusChip Text="@StatusView.WebSocketText(WsServer.State)"
+                        Icon="@StatusView.WebSocketIcon(WsServer.State)"
+                        Color="@StatusView.WebSocketColor(WsServer.State)" />
+            <MudText Typo="Typo.body2" Class="mt-3">
+                @clients.Count client(s) connected, @clients.Count(c => c.Authenticated) authenticated
+            </MudText>
+            <MudButton Href="config/websocket" Variant="Variant.Text" Color="Color.Primary" Class="mt-2" EndIcon="@Icons.Material.Filled.ArrowForward">
+                Settings
+            </MudButton>
+        </SectionCard>
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <SectionCard Title="League Client" Caption="League of Legends application">
+            <StatusChip Text="@StatusView.LeagueClientText(State.IsRunning)"
+                        Icon="@StatusView.LeagueClientIcon(State.IsRunning)"
+                        Color="@StatusView.LeagueClientColor(State.IsRunning)" />
+            <MudText Typo="Typo.body2" Class="mt-3">
+                @(State.IsRunning ? "The client is detected." : "Run League of Legends to use OSL-Server.")
+            </MudText>
+            <MudButton Href="leagueclient" Variant="Variant.Text" Color="Color.Primary" Class="mt-2" EndIcon="@Icons.Material.Filled.ArrowForward">
+                Details
+            </MudButton>
+        </SectionCard>
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <SectionCard Title="Riot API" Caption="Online Riot API key">
+            <StatusChip Text="@StatusView.RiotKeyText(State.RiotApiKeyValid)"
+                        Icon="@StatusView.RiotKeyIcon(State.RiotApiKeyValid)"
+                        Color="@StatusView.RiotKeyColor(State.RiotApiKeyValid)" />
+            <MudText Typo="Typo.body2" Class="mt-3">Needed to get data from the Riot web APIs.</MudText>
+            <MudButton Href="riot-api" Variant="Variant.Text" Color="Color.Primary" Class="mt-2" EndIcon="@Icons.Material.Filled.ArrowForward">
+                Manage key
+            </MudButton>
+        </SectionCard>
+    </MudItem>
+</MudGrid>
 
-<MudText Typo="Typo.h6" GutterBottom="true">Web Socket config</MudText>
-<MudText Typo="Typo.body2">
-    <OSL_UI.Box.Tip Title="WebSocket Configuration"
-                    Text="This page lets you configure the WebSocket server settings,
-    including the listening address, port, authentication token, and startup behavior.
-    <br/> It also provides controls to restart and monitor the server connection. " />
-</MudText>
-<MudText Typo="Typo.h6" GutterBottom="true">League Client</MudText>
-<MudText Typo="Typo.body2">
-    <OSL_UI.Box.Tip Title="League of Legends application"
-                    Text="Display if it is running or not. <br/> Further features are currently being developed" />
-</MudText>
-<MudText Typo="Typo.h6" GutterBottom="true">Riot Api</MudText>
-<MudText Typo="Typo.body2">
-    <OSL_UI.Box.Tip Title="Online RIOT api"
-                    Text="Manage riot api key for get date from riot api web site." />
-</MudText>
-<MudText Typo="Typo.h6" GutterBottom="true">OSL League Director</MudText>
-<MudText Typo="Typo.body2">
-    <OSL_UI.Box.Build Title="Module currently under development"
-                      Text="OSL League Director is a tool for staging and recording videos from League of Legends replays." />
-</MudText>
+@* ---------------- Modules ---------------- *@
+<MudText Typo="Typo.h5" Class="mt-6 mb-3"><b>Modules</b></MudText>
+<MudGrid Spacing="3">
+    @foreach (var module in _modules)
+    {
+        <MudItem xs="12" sm="6" lg="3">
+            <MudCard Elevation="0" Class="@($"osl-module-card {(module.InDevelopment ? "disabled" : string.Empty)}")">
+                <MudCardContent>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
+                        <MudIcon Icon="@module.Icon" Color="Color.Primary" />
+                        <MudText Typo="Typo.h6"><b>@module.Title</b></MudText>
+                    </MudStack>
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">@module.Description</MudText>
+                    @if (module.InDevelopment)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Class="mt-2 ml-0">In development</MudChip>
+                    }
+                </MudCardContent>
+                @if (!module.InDevelopment)
+                {
+                    <MudCardActions>
+                        <MudButton Href="@module.Href" Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ArrowForward">Open</MudButton>
+                    </MudCardActions>
+                }
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+@* ---------------- Requirements and documentation ---------------- *@
+<MudExpansionPanels Elevation="0" Class="mt-6">
+    <MudExpansionPanel Text="Requirements and documentation">
+        <Requirement Title="To use this application you need :">
+            <MudText Typo="Typo.body2">
+                - <MudLink Href="https://www.leagueoflegends.com" Target="_blank">League of Legends client</MudLink>
+            </MudText>
+            <MudText Typo="Typo.body2">
+                - <MudLink Href="https://developer.riotgames.com/apis" Target="_blank">Riot Developer API key</MudLink>
+            </MudText>
+        </Requirement>
+        <MudAlert Severity="Severity.Normal" Variant="Variant.Outlined" ContentAlignment="HorizontalAlignment.Start">
+            The full documentation is available here:
+            <MudLink Href="https://doc.osl.sky-csc.fr" Target="_blank" Typo="Typo.body2" Color="Color.Primary">
+                <b>OSL web site documentation</b>
+            </MudLink>
+        </MudAlert>
+    </MudExpansionPanel>
+</MudExpansionPanels>
+
+@code {
+    private sealed record ModuleInfo(string Title, string Description, string Icon, string Href, bool InDevelopment = false);
+
+    private static readonly ModuleInfo[] _modules =
+    [
+        new("Web Socket Config", "Listening address, port and tokens of the WebSocket server, with the list of connected clients.", CustomIcons.Custom.ServerNetwork, "config/websocket"),
+        new("League Client", "Shows whether the League of Legends application is running.", CustomIcons.Custom.WorldLoL, "leagueclient"),
+        new("Riot API", "Manages the Riot API key used to get data from the Riot web APIs.", CustomIcons.Custom.Riot, "riot-api"),
+        new("OSL League Director", "Staging and recording of videos from League of Legends replays.", CustomIcons.Custom.LeagueDirector, "osl-league-director", InDevelopment: true)
+    ];
+
+    protected override void OnInitialized()
+    {
+        WsServer.OnChange += OnServiceChanged;
+        State.OnChange += OnServiceChanged;
+    }
+
+    private void OnServiceChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        WsServer.OnChange -= OnServiceChanged;
+        State.OnChange -= OnServiceChanged;
+    }
+}

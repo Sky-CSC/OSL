@@ -1,37 +1,40 @@
 @page "/leagueclient"
 @rendermode InteractiveServer
-@inject OSL_Server.Services.LeagueClient Watcher
 @implements IDisposable
+@inject OSL_Server.Services.LeagueClientState State
 
 <PageTitle>OSL-Server : League Client</PageTitle>
 
-<MudText Typo="Typo.h4" GutterBottom="true">League Client
-    <MudChip T="string"
-             Icon="@GetBooleanIcon(isRunning)"
-             Color="@GetBooleanColor(isRunning)"
-             Variant="Variant.Filled">
-        @GetBooleanText(isRunning)
-    </MudChip>
-</MudText>
-<MudText Class="mb-8">Information about League Client</MudText>
+<PageHeader Title="League Client"
+            Subtitle="State of the League of Legends application, needed by OSL-Server and OSL-Overlay.">
+    <Actions>
+        <StatusChip Text="@StatusView.LeagueClientText(State.IsRunning)"
+                    Icon="@StatusView.LeagueClientIcon(State.IsRunning)"
+                    Color="@StatusView.LeagueClientColor(State.IsRunning)" />
+    </Actions>
+</PageHeader>
 
-@if (!isRunning)
+@if (!State.IsRunning)
 {
-    <MudAlert Severity="Severity.Error">
-        Please run your League of Legends application for use OSL-Server and OSL-Overlay
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        Please run your League of Legends application to use OSL-Server and OSL-Overlay.
     </MudAlert>
 }
 
-<OSL_UI.Box.Build Title="Dev in progress"
-                  Text="Display lockfile information : <br/> - Process name <br/> - Process id <br/> - Port <br/> - Key <br/> Display phase in progress" />
+<SectionCard Title="Client information" Caption="Lockfile and game phase">
+    <DevelopmentNotice Title="Dev in progress" Description="The following information will be displayed:">
+        <MudText Typo="Typo.body2">- Process name</MudText>
+        <MudText Typo="Typo.body2">- Process id</MudText>
+        <MudText Typo="Typo.body2">- Port</MudText>
+        <MudText Typo="Typo.body2">- Key</MudText>
+        <MudText Typo="Typo.body2">- Phase in progress</MudText>
+    </DevelopmentNotice>
+</SectionCard>
 
 @code {
-    private bool isRunning;
-
     protected override void OnInitialized()
     {
-        isRunning = Watcher.IsRunning;
-        Watcher.OnChange += OnServiceChanged;
+        State.OnChange += OnServiceChanged;
     }
 
     private void OnServiceChanged()
@@ -41,18 +44,6 @@
 
     public void Dispose()
     {
-        Watcher.OnChange -= OnServiceChanged;
+        State.OnChange -= OnServiceChanged;
     }
-
-    private static string GetBooleanIcon(bool value) => value
-    ? Icons.Material.Filled.PlayCircle
-    : Icons.Material.Filled.StopCircle;
-
-    private static Color GetBooleanColor(bool value) => value
-        ? Color.Success
-        : Color.Error;
-
-    private static string GetBooleanText(bool value) => value
-        ? "Running"
-        : "Stopped";
 }
