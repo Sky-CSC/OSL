@@ -5,10 +5,11 @@ using System.Text;
 namespace OSL_Lcu
 {
     /// <summary>
-    /// Managements of request for connect to LCU API
+    /// Management of the requests sent to the LCU API.
+    /// One instance is created for each run of the League Client: the port and the password of the lockfile do not change during this time,
+    /// so a single <see cref="HttpClient"/> is created and reused for all the requests (a client for each request would use a new connection each time).
     /// </summary>
-    /// <param name="LeagueClientProcessName">League process</param>
-    public class LeagueClientUpdate(string LeagueClientProcessName)
+    public sealed class LeagueClientUpdate : IDisposable
     {
         /// <summary>
         /// The logger.
@@ -16,71 +17,70 @@ namespace OSL_Lcu
         private static readonly Logger _logger = new("LeagueClientUpdate");
 
         /// <summary>
-        /// Lock file data
+        /// Maximum time to wait for an answer of the League Client.
         /// </summary>
-        private readonly LockFile _lockFile = new(LeagueClientProcessName);
+        private static readonly TimeSpan _requestTimeout = TimeSpan.FromSeconds(10);
 
         /// <summary>
-        /// LCU API request 
+        /// Lock file data
         /// </summary>
-        /// <param name="RequestName">Path of request</param>
-        /// <returns>Data of request</returns>
-        public string? Request(string RequestName)
-        {
-            try
-            {
-                string urlRequest = $"{_lockFile.Protocol}://127.0.0.1:{_lockFile.Port}{RequestName}";
-                var httpRequest = new HttpRequestMessage(HttpMethod.Get, urlRequest);
-                httpRequest.Headers.Add("Accept", "application/json");
-                httpRequest.Headers.Add("Host", $"127.0.0.1:{_lockFile.Port}");
-                httpRequest.Headers.Add("Authorization", $"Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes($"riot:{_lockFile.Password}"))}");
+        private readonly LockFile _lockFile;
 
-                var response = Download.GetResponseSelfSigned(httpRequest).Result;
-                _logger.Log(LoggingLevel.INFO, nameof(Request), $"Request {urlRequest} succesful");
-                return response;
-            }
-            catch (Exception e)
+        /// <summary>
+        /// The only client used for all the requests of this instance.
+        /// </summary>
+        private readonly HttpClient _client;
+
+        /// <summary>
+        /// Prepare the access to the LCU API.
+        /// </summary>
+        /// <param name="leagueClientProcessName">League process</param>
+        public LeagueClientUpdate(string leagueClientProcessName)
+        {
+            _lockFile = new LockFile(leagueClientProcessName);
+
+            // The League Client uses a certificate signed by Riot: it is not known by the system.
+            var handler = new HttpClientHandler
             {
-                _logger.Log(LoggingLevel.ERROR, nameof(Request), $"Request {RequestName} failed: {e.Message}");
-                return null;
-            }
+                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+            };
+
+            _client = new HttpClient(handler, disposeHandler: true)
+            {
+                Timeout = _requestTimeout
+            };
+            _client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            string auth = Convert.ToBase64String(Encoding.UTF8.GetBytes($"riot:{_lockFile.Password}"));
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
         }
 
         /// <summary>
         /// LCU API async request
         /// </summary>
-        /// <param name="RequestName">Path of request</param>
-        /// <returns>Data of request</returns>
-        public async Task<string?> RequestAsync(string RequestName)
+        /// <param name="requestName">Path of request</param>
+        /// <returns>Data of request, or null when the request failed</returns>
+        public async Task<string?> RequestAsync(string requestName)
         {
             try
             {
-                string urlRequest = $"{_lockFile.Protocol}://127.0.0.1:{_lockFile.Port}{RequestName}";
+                string urlRequest = $"{_lockFile.Protocol}://127.0.0.1:{_lockFile.Port}{requestName}";
 
-                var handler = new HttpClientHandler()
-                {
-                    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-                };
-
-                using var client = new HttpClient(handler, disposeHandler: true);
-                using var request = new HttpRequestMessage(HttpMethod.Get, urlRequest);
-                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                request.Headers.Host = $"127.0.0.1:{_lockFile.Port}";
-                var auth = Convert.ToBase64String(Encoding.UTF8.GetBytes($"riot:{_lockFile.Password}"));
-                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", auth);
-
-                var response = await client.SendAsync(request);
+                using var response = await _client.GetAsync(urlRequest);
                 response.EnsureSuccessStatusCode();
 
-                var content = await response.Content.ReadAsStringAsync();
-                _logger.Log(LoggingLevel.INFO, nameof(RequestAsync), $"Request {urlRequest} successful");
+                string content = await response.Content.ReadAsStringAsync();
+                // DEBUG: the phase is polled every second, an INFO log would fill the log file.
+                _logger.Log(LoggingLevel.DEBUG, nameof(RequestAsync), $"Request {urlRequest} successful");
                 return content;
             }
             catch (Exception e)
             {
-                _logger.Log(LoggingLevel.ERROR, nameof(RequestAsync), $"Request {RequestName} failed: {e.Message}");
+                _logger.Log(LoggingLevel.ERROR, nameof(RequestAsync), $"Request {requestName} failed: {e.Message}");
                 return null;
             }
         }
+
+        /// <inheritdoc />
+        public void Dispose() => _client.Dispose();
     }
 }

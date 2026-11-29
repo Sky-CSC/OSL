@@ -59,8 +59,9 @@ namespace OSL_Lcu
             //Read lockFile data and set properties
             string[] lockFileData = OSL_Utils.File.ReadIfRestricted(lockFilePath)?.Split(':') ?? [];
             ProcessName = lockFileData.Length > 0 ? lockFileData[0] : string.Empty;
-            ProcessId = lockFileData.Length > 1 ? int.Parse(lockFileData[1]) : 0;
-            Port = lockFileData.Length > 2 ? int.Parse(lockFileData[2]) : 0;
+            // The file is written by the League Client: a value that is not a number must not stop the service
+            ProcessId = lockFileData.Length > 1 && int.TryParse(lockFileData[1], out int processId) ? processId : 0;
+            Port = lockFileData.Length > 2 && int.TryParse(lockFileData[2], out int port) ? port : 0;
             Password = lockFileData.Length > 3 ? lockFileData[3] : string.Empty;
             Protocol = lockFileData.Length > 4 ? lockFileData[4] : string.Empty;
         }

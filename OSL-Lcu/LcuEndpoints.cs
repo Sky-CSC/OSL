@@ -24,133 +24,69 @@ namespace OSL_Lcu
         /// Get the current region and locale configuration.
         /// </summary>
         /// <returns>Region locales data</returns>
-        public async Task<LolPublishingContentPubHubConfig?> GetRegionLocaleAsync()
-        {
-            try
-            {
-                string? json = await _lcu.RequestAsync("/lol-publishing-content/v1/listeners/pubhub-config");
-
-                if (string.IsNullOrEmpty(json))
-                    return null;
-
-                return JsonConvert.DeserializeObject<LolPublishingContentPubHubConfig>(json);
-            }
-            catch (Exception ex)
-            {
-                _logger.Log(LoggingLevel.ERROR, nameof(GetRegionLocaleAsync), $"❌ {ex.Message}");
-                return null;
-            }
-        }
+        public Task<LolPublishingContentPubHubConfig?> GetRegionLocaleAsync()
+            => GetAsync<LolPublishingContentPubHubConfig>("/lol-publishing-content/v1/listeners/pubhub-config", nameof(GetRegionLocaleAsync));
 
         /// <summary>
         ///  Get the current game flow phase.
         /// </summary>
         /// <returns>Game flow phase</returns>
-        public async Task<LolGameflowGameflowPhase?> GetGameflowPhaseAsync()
-        {
-            try
-            {
-                string? json = await _lcu.RequestAsync("/lol-gameflow/v1/gameflow-phase");
-
-                if (string.IsNullOrEmpty(json))
-                    return null;
-
-                return JsonConvert.DeserializeObject<LolGameflowGameflowPhase>(json);
-            }
-            catch (Exception ex)
-            {
-                _logger.Log(LoggingLevel.ERROR, nameof(GetGameflowPhaseAsync), $"❌ {ex.Message}");
-                return null;
-            }
-        }
+        public Task<LolGameflowGameflowPhase?> GetGameflowPhaseAsync()
+            // Nullable<enum> on purpose: "no answer" must be null, not the first value of the enum
+            => GetAsync<LolGameflowGameflowPhase?>("/lol-gameflow/v1/gameflow-phase", nameof(GetGameflowPhaseAsync));
 
         /// <summary>
         /// Get the current champ select session details.
         /// </summary>
         /// <returns>Champ select data</returns>
-        public async Task<ChampSelectSession?> GetChampSelectAsync()
-        {
-            try
-            {
-                string? json = await _lcu.RequestAsync("/lol-champ-select/v1/session");
-
-                if (string.IsNullOrEmpty(json))
-                    return null;
-
-                return JsonConvert.DeserializeObject<ChampSelectSession>(json);
-            }
-            catch (Exception ex)
-            {
-                _logger.Log(LoggingLevel.ERROR, nameof(GetChampSelectAsync), $"❌ {ex.Message}");
-                return null;
-            }
-        }
+        public Task<ChampSelectSession?> GetChampSelectAsync()
+            => GetAsync<ChampSelectSession>("/lol-champ-select/v1/session", nameof(GetChampSelectAsync));
 
         /// <summary>
-        /// Get the current champ select session details.
+        /// Get the stats of the game that has just ended.
         /// </summary>
         /// <returns>End of game data</returns>
-        public async Task<LolEndOfGameEndOfGameStats?> GetEndGameAsync()
-        {
-            try
-            {
-                string? json = await _lcu.RequestAsync("/lol-end-of-game/v1/eog-stats-block");
-
-                if (string.IsNullOrEmpty(json))
-                    return null;
-
-                return JsonConvert.DeserializeObject<LolEndOfGameEndOfGameStats>(json);
-            }
-            catch (Exception ex)
-            {
-                _logger.Log(LoggingLevel.ERROR, nameof(GetEndGameAsync), $"❌ {ex.Message}");
-                return null;
-            }
-        }
+        public Task<LolEndOfGameEndOfGameStats?> GetEndGameAsync()
+            => GetAsync<LolEndOfGameEndOfGameStats>("/lol-end-of-game/v1/eog-stats-block", nameof(GetEndGameAsync));
 
         /// <summary>
         /// Get summoner data by puuid.
         /// </summary>
-        /// <param name="puuid"></param>
-        /// <returns></returns>
-        public async Task<LolSummonerSummoner?> GetSummonerByPuuidAsync(string puuid)
-        {
-            try
-            {
-                string? json = await _lcu.RequestAsync($"/lol-summoner/v1/summoners-by-puuid-cached/{puuid}");
-
-                if (string.IsNullOrEmpty(json))
-                    return null;
-
-                return JsonConvert.DeserializeObject<LolSummonerSummoner>(json);
-            }
-            catch (Exception ex)
-            {
-                _logger.Log(LoggingLevel.ERROR, nameof(GetSummonerByPuuidAsync), $"❌ {ex.Message}");
-                return null;
-            }
-        }
+        /// <param name="puuid">Puuid of the summoner</param>
+        /// <returns>Summoner data</returns>
+        public Task<LolSummonerSummoner?> GetSummonerByPuuidAsync(string puuid)
+            => GetAsync<LolSummonerSummoner>($"/lol-summoner/v1/summoners-by-puuid-cached/{puuid}", nameof(GetSummonerByPuuidAsync));
 
         /// <summary>
         /// Get summoner data by summoner id.
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        public async Task<LolSummonerSummoner?> GetSummonerByIdAsync(Int64 id)
+        /// <param name="id">Id of the summoner</param>
+        /// <returns>Summoner data</returns>
+        public Task<LolSummonerSummoner?> GetSummonerByIdAsync(Int64 id)
+            => GetAsync<LolSummonerSummoner>($"/lol-summoner/v1/summoners/{id}", nameof(GetSummonerByIdAsync));
+
+        /// <summary>
+        /// Send a request to the LCU API and convert the answer.
+        /// </summary>
+        /// <typeparam name="T">Type of the data expected</typeparam>
+        /// <param name="path">Path of the request</param>
+        /// <param name="caller">Name of the public method (for the logs)</param>
+        /// <returns>The data, or null when the request failed or the answer is empty</returns>
+        private async Task<T?> GetAsync<T>(string path, string caller)
         {
             try
             {
-                string? json = await _lcu.RequestAsync($"/lol-summoner/v1/summoners/{id}");
+                string? json = await _lcu.RequestAsync(path);
 
                 if (string.IsNullOrEmpty(json))
-                    return null;
+                    return default;
 
-                return JsonConvert.DeserializeObject<LolSummonerSummoner>(json);
+                return JsonConvert.DeserializeObject<T>(json);
             }
             catch (Exception ex)
             {
-                _logger.Log(LoggingLevel.ERROR, nameof(GetSummonerByIdAsync), $"❌ {ex.Message}");
-                return null;
+                _logger.Log(LoggingLevel.ERROR, caller, $"❌ {ex.Message}");
+                return default;
             }
         }
     }
