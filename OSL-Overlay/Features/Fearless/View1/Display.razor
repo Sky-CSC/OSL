@@ -1,0 +1,40 @@
+@page "/fearless/view1/{outerIndex:int}/{innerIndex:int}"
+@using OSL_Overlay.Features.Fearless.Data
+@using OSL_Overlay.Features.Fearless.Style
+@layout OSL_Overlay.Components.Layout.EmptyLayout
+@inherits OverlayView
+@inject FearlessDataService DataService
+@inject StyleStore<FearlessView1Style> ViewStyle
+
+<PageTitle>OSL-Overlay - Fearless - View1 - @outerIndex:int/@innerIndex:int</PageTitle>
+
+@{
+    FearlessTeam? team = GetTeam();
+}
+@if (team is not null)
+{
+    <FearlessBan SideStyle="@ViewStyle.Current.Resolve(outerIndex, innerIndex)"
+                 ChampionImages="@GetImages(team)" />
+}
+
+@code {
+    /// <summary>Index of the game.</summary>
+    [Parameter] public int outerIndex { get; set; }
+
+    /// <summary>Side of the team: 0 = blue, 1 = red.</summary>
+    [Parameter] public int innerIndex { get; set; }
+
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService, ViewStyle];
+
+    private FearlessTeam? GetTeam()
+    {
+        var games = DataService.Games;
+        if (outerIndex < 0 || outerIndex >= games.Count || innerIndex < 0 || innerIndex > 1)
+            return null;
+
+        return games[outerIndex].Team(innerIndex);
+    }
+
+    private List<string> GetImages(FearlessTeam team) =>
+        team.ChampionIds.Select(DataService.GetChampionImage).ToList();
+}

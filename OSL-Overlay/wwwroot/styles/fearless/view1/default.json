@@ -852,7 +852,11 @@
           },
           "Greyscale": "#00000000",
           "Cross": {
-            "Image": "",
+            "Image": {
+              "Path": "",
+              "Background": "",
+              "Border": ""
+            },
             "GraphicLineColor": "#010A13",
             "GraphicCrossColor": "#00000000",
             "Width": "148%",

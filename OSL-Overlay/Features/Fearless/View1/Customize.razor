@@ -1,0 +1,131 @@
+@page "/fearless/view1/customize"
+@using OSL_Overlay.Features.Fearless.Data
+@using OSL_Overlay.Features.Fearless.Style
+@inherits OverlayView
+@inject FearlessDataService DataService
+@inject StyleStore<FearlessView1Style> ViewStyle
+
+<PageTitle>OSL-Overlay - Fearless - View1 - Customize</PageTitle>
+
+<PageHeader Title="Fearless View 1 Customize" Subtitle="Customize the style of the overlay. Choose a file, change the settings, then save." />
+
+@* ---------------- Choose file style to use ---------------- *@
+<div class="mb-4">
+    <StyleManager RelativePath="styles/fearless/view1"
+                  CurrentFile="@ViewStyle.CurrentFile"
+                  OnSave="HandleSave"
+                  OnFileSelected="HandleFileSelected"
+                  FilePrefix="fearless" />
+</div>
+
+@if (DataService.Games.Count < 1)
+{
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4">
+        <b>Set up a match to customise it</b>
+        <MudText Typo="Typo.body2">The matches appear here once the Fearless page has at least one match.</MudText>
+    </MudAlert>
+}
+else
+{
+    int gameCount = DataService.Games.Count;
+
+    @* One group per match. The preview shows the overlay of the match and of the team chosen: fearless/view1/{match}/{side} *@
+    <CustomizeWorkspace PreviewUrl="fearless/view1/0/{side}" PreviewWidth="540" PreviewHeight="180">
+        @for (int i = 0; i < gameCount; i++)
+        {
+            int match = i;
+            <CustomizeGroup Title="@($"Match {match + 1}")"
+                            Caption="Text and line of the match, for the blue and for the red team."
+                            Icon="@Icons.Material.Filled.Layers"
+                            Keywords="text font align color line"
+                            PreviewUrl="@($"fearless/view1/{match}/{{side}}")">
+                <SideTabs Context="side">
+                    @{
+                        // Style of this match and side: a copy of the last one if the file has none yet (it is stored when something is changed)
+                        FearlessSideStyle info = ViewStyle.Current.Resolve(match, side);
+                    }
+                    <FieldGrid>
+                        <StyleFieldEditor Label="Text"
+                                          Type="text"
+                                          Value="@info.Text.Txt"
+                                          ValueChanged="v => Edit(match, side, s => s.Text.Txt = v)" />
+                        <StyleFieldEditor Label="Text font"
+                                          Type="font"
+                                          Value="@info.Text.Font"
+                                          ValueChanged="v => Edit(match, side, s => s.Text.Font = v)" />
+                        <StyleFieldEditor Label="Text align"
+                                          Type="text-align"
+                                          Value="@info.Text.Align"
+                                          ValueChanged="v => Edit(match, side, s => s.Text.Align = v)" />
+                        <StyleFieldEditor Label="Text color"
+                                          Type="color"
+                                          Value="@info.Text.Color"
+                                          ValueChanged="v => Edit(match, side, s => s.Text.Color = v)" />
+                        <StyleFieldEditor Label="Line color"
+                                          Type="background"
+                                          Value="@info.Line.Background"
+                                          ValueChanged="v => Edit(match, side, s => s.Line.Background = v)" />
+                        @for (int c = 0; c < info.Champions.Count; c++)
+                        {
+                            int champion = c;
+                            FearlessChampionStyle champ = info.Champions[champion];
+                            <StyleFieldEditor Label="Cross image"
+                                              Type="image"
+                                              DirectoryPath="assets/bans"
+                                              Value="@champ.Cross.Image.Path"
+                                              ValueChanged="v => Edit(match, side, s => s.Champions[champion].Cross.Image.Path = v)" />
+                            <StyleFieldEditor Label="Line color"
+                                              Type="color"
+                                              Value="@champ.Cross.GraphicLineColor"
+                                              ValueChanged="v => Edit(match, side, s => s.Champions[champion].Cross.GraphicLineColor = v)" />
+                            <StyleFieldEditor Label="Cross color"
+                                              Type="color"
+                                              Value="@champ.Cross.GraphicCrossColor"
+                                              ValueChanged="v => Edit(match, side, s => s.Champions[champion].Cross.GraphicCrossColor = v)" />
+                            <StyleFieldEditor Label="Cross width"
+                                              Type="slider"
+                                              Value="@champ.Cross.Width"
+                                              ValueChanged="v => Edit(match, side, s => s.Champions[champion].Cross.Width = v)" />
+                            <StyleFieldEditor Label="Cross height"
+                                              Type="slider"
+                                              Value="@champ.Cross.Height"
+                                              ValueChanged="v => Edit(match, side, s => s.Champions[champion].Cross.Height = v)" />
+                            <StyleFieldEditor Label="Cross rotate"
+                                              Type="slider"
+                                              Value="@champ.Cross.Rotate"
+                                              ValueChanged="v => Edit(match, side, s => s.Champions[champion].Cross.Rotate = v)" />
+                        }
+                    </FieldGrid>
+                </SideTabs>
+            </CustomizeGroup>
+        }
+    </CustomizeWorkspace>
+}
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService, ViewStyle];
+
+    /// <summary>
+    /// Change the style of a match and a side. The overlays are told by the style store.
+    /// </summary>
+    private void Edit(int match, int side, Action<FearlessSideStyle> change) =>
+        ViewStyle.Edit(style => change(style.GetOrCreate(match, side)));
+
+    /// <summary>
+    /// Save file
+    /// </summary>
+    private Task HandleSave(string filePath)
+    {
+        ViewStyle.Save(filePath);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Select file
+    /// </summary>
+    private Task HandleFileSelected(string filePath)
+    {
+        ViewStyle.Load(filePath);
+        return Task.CompletedTask;
+    }
+}
