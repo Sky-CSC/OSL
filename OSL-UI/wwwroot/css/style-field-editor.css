@@ -1,0 +1,19 @@
+/* Look of the style editors (StyleFieldEditor and ColorPicker): one line per setting.
+   The editors work without this file; it only makes the texts of the inputs smaller. */
+.sfe .mud-input-control { margin-top: 0; }
+
+.sfe .mud-input > input,
+.sfe .mud-input > textarea,
+.sfe .mud-input .mud-select-input,
+.sfe .mud-input-slot { font-size: 0.85rem; }
+
+.sfe .mud-input-label { font-size: 0.85rem; }
+
+.sfe .mud-input-helper-text { font-size: 0.7rem; margin-top: 2px; }
+
+.sfe .mud-button-root.mud-button-size-small { font-size: 0.75rem; }
+
+.sfe .sfe-head:hover { background: var(--mud-palette-action-default-hover); }
+
+.sfe .sfe-head:focus-visible,
+.sfe button:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }

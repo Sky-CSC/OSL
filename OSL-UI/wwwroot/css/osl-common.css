@@ -1,0 +1,89 @@
+/* ==========================================================================
+   OSL common look (shared by OSL-Server and OSL-Overlay).
+   Colors always come from the MudBlazor palette variables, so each
+   application keeps its own identity (brown for Server, green for Overlay).
+   ========================================================================== */
+
+body {
+    background: var(--mud-palette-background);
+}
+
+/* ---------------- App bar ---------------- */
+.appbar-blur {
+    backdrop-filter: blur(12px);
+    background-color: color-mix(in srgb, var(--mud-palette-appbar-background) 88%, transparent) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--mud-palette-primary) 22%, transparent);
+}
+
+.osl-version-chip {
+    font-size: 0.70rem !important;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    background-color: var(--mud-palette-primary) !important;
+    color: var(--mud-palette-primary-text) !important;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ---------------- Drawer / navigation ---------------- */
+.mud-drawer {
+    border-inline-end: 1px solid var(--mud-palette-divider);
+}
+
+.mud-nav-link.active:not(.mud-nav-link-disabled) {
+    background-color: color-mix(in srgb, var(--mud-palette-primary) 15%, transparent);
+    box-shadow: inset 3px 0 0 var(--mud-palette-primary);
+}
+
+/* ---------------- Page blocks ---------------- */
+.osl-section {
+    border-radius: 12px;
+}
+
+/* Target of a link of the menu: when the page scrolls to it, it is not hidden by the top bar */
+.osl-anchor {
+    scroll-margin-top: 10vh;
+}
+
+/* A line of a list (token, link...): subtle background and accent on the left */
+.osl-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 4px 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--mud-palette-primary) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--mud-palette-primary);
+}
+
+.osl-row-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--mud-typography-default-family), monospace;
+    font-size: 0.875rem;
+}
+
+/* Cards that lead to another page */
+.osl-module-card {
+    height: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--mud-palette-lines-default);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.osl-module-card:hover {
+    border-color: var(--mud-palette-primary);
+    box-shadow: 0 0 0 1px var(--mud-palette-primary);
+}
+
+.osl-module-card.disabled {
+    opacity: 0.6;
+}
+
+.osl-module-card.disabled:hover {
+    border-color: var(--mud-palette-lines-default);
+    box-shadow: none;
+}
