@@ -2,7 +2,7 @@ using OSL_Utils.WebSocket;
 using Newtonsoft.Json;
 using OSL_CDragon;
 using OSL_RGDP.Schema.Riot;
-using WebSocket = OSL_Overlay.WebSocketClient.WebSocketClient;
+using WebSocket = OSL_Overlay.Infrastructure.Server.WebSocketClient;
 
 namespace OSL_Overlay.GameFlow.Rune
 {

@@ -1,4 +1,4 @@
-using OSL_Overlay.GameFlow.Common;
+using OSL_Overlay.Shared.Models;
 
 namespace OSL_Overlay.GameFlow.Rune
 {
