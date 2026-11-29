@@ -3,18 +3,14 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using MudBlazor.Services;
 using OSL_CDragon;
 using OSL_Overlay.Components;
-using OSL_Overlay.GameFlow.Bo;
-using OSL_Overlay.GameFlow.ChampSelect;
-using OSL_Overlay.GameFlow.EndGame;
-using OSL_Overlay.GameFlow.Fearless;
-using OSL_Overlay.GameFlow.Patch;
-using OSL_Overlay.GameFlow.Phase;
+using OSL_Overlay.Features;
+using OSL_Overlay.Features.ChampSelect;
+using OSL_Overlay.Features.EndGame;
+using OSL_Overlay.Features.Fearless;
 using OSL_Overlay.GameFlow.Rune;
-using OSL_Overlay.GameFlow.Team;
-using OSL_Overlay.GameFlow.Vs;
-using OSL_Overlay.Services;
-using OSL_Overlay.WebSocketClient;
-using OSL_Overlay.WebSocketClient.Handlers;
+using OSL_Overlay.Infrastructure.Assets;
+using OSL_Overlay.Infrastructure.Server;
+using OSL_UI.Images;
 using OSL_Utils;
 using OSL_Utils.Version;
 using System.Diagnostics;
@@ -28,17 +24,8 @@ builder.Services.AddMudServices();
 Logger.LogLevel = builder.Configuration
     .GetValue("Logger:LogLevel", LoggingLevel.DEBUG);
 
-// Register the WebSocketClient as a singleton service
-builder.Services.AddSingleton<WebSocketClient>();
-
-// Handlers
-builder.Services.AddSingleton<IMessageHandler, RegionLocaleHandler>();
-builder.Services.AddSingleton<IMessageHandler, EndGameHandler>();
-builder.Services.AddSingleton<IMessageHandler, EndGameMatchHandler>();
-builder.Services.AddSingleton<IMessageHandler, EndGameTimelineHandler>();
-builder.Services.AddSingleton<IMessageHandler, ChampSelectHandler>();
-builder.Services.AddSingleton<IMessageHandler, FearlessMatchHandler>();
-builder.Services.AddSingleton<IMessageHandler, RuneSpectatorCurentGameInfoByRiotId>();
+// Connection to OSL-Server and its message handlers (connected when the application starts)
+builder.Services.AddServerConnection();
 
 // Initialize CDragon: the assets already on disk are served immediately,
 // the missing ones are downloaded in the background (see AssetUpdateService)
@@ -48,35 +35,21 @@ cdragon.LoadFromDisk();
 // Register CDragon as a singleton service
 builder.Services.AddSingleton(cdragon);
 builder.Services.AddHostedService<AssetUpdateService>();
+// Images chosen in the pages (teams, backgrounds): saved in wwwroot so that the overlays can show them
+builder.Services.AddSingleton<IImageStore>(sp => new ImageStore(sp.GetRequiredService<IWebHostEnvironment>().WebRootPath));
 builder.Services.AddHostedService<TempCleanupService>();
 
-// Teams
-builder.Services.AddSingleton<TeamState>();
-
-// Bo
-builder.Services.AddSingleton<BoState>();
+// Teams, best of, patch, phase and VS (what the staff enters for the series)
+builder.Services.AddMatchInfo();
 
 // Fearless
-builder.Services.AddSingleton<FearlessState>();
-builder.Services.AddSingleton<FearlessView1State>();
-builder.Services.AddSingleton<FearlessView2State>();
-
-// Patch
-builder.Services.AddSingleton<PatchState>();
-
-// Phase
-builder.Services.AddSingleton<PhaseState>();
-
-// VS
-builder.Services.AddSingleton<VsState>();
+builder.Services.AddFearless();
 
 // Champ Select
-builder.Services.AddSingleton<ChampSelectState>();
-builder.Services.AddSingleton<ChampSelectView1State>();
+builder.Services.AddChampSelect();
 
 // EndGame
-builder.Services.AddSingleton<EndGameState>();
-builder.Services.AddSingleton<EndGameView1State>();
+builder.Services.AddEndGame();
 
 // Runes
 builder.Services.AddSingleton<RuneState>();
@@ -109,30 +82,9 @@ app.UseStaticFiles();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Connect to the WebSocket server
+// Load the states
 using (var scope = app.Services.CreateScope())
 {
-    var client = scope.ServiceProvider.GetRequiredService<WebSocketClient>();
-    await client.ConnectAsync();
-
-    var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
-    var teamState = scope.ServiceProvider.GetRequiredService<TeamState>();
-    teamState.LoadDefault(env);
-    var bestOfState = scope.ServiceProvider.GetRequiredService<BoState>();
-    var fearlessState = scope.ServiceProvider.GetRequiredService<FearlessState>();
-    var fearlessView1State = scope.ServiceProvider.GetRequiredService<FearlessView1State>();
-    fearlessView1State.SyncFromGlobal();
-    var fearlessView2State = scope.ServiceProvider.GetRequiredService<FearlessView2State>();
-    fearlessView2State.SyncFromGlobal();
-    var patchState = scope.ServiceProvider.GetRequiredService<PatchState>();
-    var phaseState = scope.ServiceProvider.GetRequiredService<PhaseState>();
-    var vsState = scope.ServiceProvider.GetRequiredService<VsState>();
-    var champSelectState = scope.ServiceProvider.GetRequiredService<ChampSelectState>();
-    var champSelectView1State = scope.ServiceProvider.GetRequiredService<ChampSelectView1State>();
-    champSelectView1State.SyncFromGlobal();
-    var endGameState = scope.ServiceProvider.GetRequiredService<EndGameState>();
-    var endGameView1State = scope.ServiceProvider.GetRequiredService<EndGameView1State>();
-    endGameView1State.SyncFromGlobal();
     var runeState = scope.ServiceProvider.GetRequiredService<RuneState>();
     var runeView1State = scope.ServiceProvider.GetRequiredService<RuneView1State>();
 }
