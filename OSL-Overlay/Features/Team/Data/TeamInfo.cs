@@ -1,4 +1,4 @@
-namespace OSL_Overlay.GameFlow.Team
+namespace OSL_Overlay.Features.Team.Data
 {
     /// <summary>
     /// Team schema

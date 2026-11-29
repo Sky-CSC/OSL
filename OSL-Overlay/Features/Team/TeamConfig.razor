@@ -1,0 +1,58 @@
+@page "/team/config"
+@using OSL_Overlay.Features.Team.Data
+@inherits OverlayView
+@inject TeamDataService TeamService
+
+@* ---------------- Team managament ---------------- *@
+<PageTitle>OSL-Overlay - Team</PageTitle>
+
+<PageHeader Title="Teams" Subtitle="Teams shown in the overlays. Edit them here, then save them in a file.">
+    <Actions>
+        <SwapButton Text="Swap teams"
+                    Tooltip="Swap the blue and the red team in the overlays"
+                    OnClick="@TeamService.SwapTeams" />
+    </Actions>
+</PageHeader>
+
+<UnsavedChangesGuard Active="@(TeamService.IsModified(TeamSide.Blue) || TeamService.IsModified(TeamSide.Red))" />
+
+<MudGrid Spacing="4">
+    @* ---------------- Blue team, then red team ---------------- *@
+    @foreach (TeamSide side in Sides)
+    {
+        <MudItem xs="12" xl="6" id="@side.AnchorId()" Class="osl-anchor">
+            <TeamEditor Title="@side.Title()"
+                        Accent="@TeamColors.Of(side)"
+                        Info="@TeamService.GetInfo(side)"
+                        Modified="@TeamService.IsModified(side)"
+                        CanRevert="@(TeamService.GetFile(side) is not null)"
+                        OnRevert="() => TeamService.FileSelected(side, TeamService.GetFile(side)!)"
+                        AllCustomNames="@TeamService.AllCustomNamesDisplayed(side)"
+                        AllCustomNamesChanged="(bool display) => TeamService.DisplayCustomNames(side, display)"
+                        OnEdited="RefreshUI"
+                        OnApply="() => TeamService.Apply(side)">
+                <Header>
+                    <StyleManager Label="@($"{side} team file")"
+                                  Modified="@TeamService.IsModified(side)"
+                                  RelativePath="data/teams"
+                                  CurrentFile="@TeamService.GetFile(side)"
+                                  OnSave="(string path) => TeamService.Save(side, path)"
+                                  OnFileSelected="(string path) => TeamService.FileSelected(side, path)"
+                                  HideDuplicate=true
+                                  FilePrefix="team" />
+                </Header>
+            </TeamEditor>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    private static readonly TeamSide[] Sides = Enum.GetValues<TeamSide>();
+
+    protected override IEnumerable<IChangeNotifier> Sources => [TeamService];
+
+    private void RefreshUI()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}
