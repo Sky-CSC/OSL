@@ -1,31 +1,14 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <Import Project="Version.props" />
+  <Import Project="..\Publish.props" />
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>OSL_Server</RootNamespace>
     <AssemblyName>$(AssemblyName.Replace(' ', '_'))</AssemblyName>
   </PropertyGroup>
 
-  <!--Option used to build the application.-->
-  <PropertyGroup>
-    <PublishSingleFile>true</PublishSingleFile>
-    <SelfContained>true</SelfContained>
-    <PublishReadyToRun>true</PublishReadyToRun>
-    <PublishTrimmed>false</PublishTrimmed>
-
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-
-    <!--<DebugType>none</DebugType>-->
-    <!--<DebugSymbols>false</DebugSymbols>-->
-    <CompressionEnabled>false</CompressionEnabled>
-  </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="MudBlazor" Version="9.11.0" />
+    <PackageReference Include="MudBlazor" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,21 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Phases\EndGame\" />
-    <Folder Include="Phases\ChampSelect\" />
-    <Folder Include="Phases\InGame\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Content Update="appsettings.Development.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="Version.props">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>
