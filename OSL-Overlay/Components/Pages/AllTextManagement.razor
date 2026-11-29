@@ -1,21 +1,15 @@
-@page "/text"
-@using OSL_Overlay.Components.Pages.Bo
-@using OSL_Overlay.Components.Pages.Patch
-@using OSL_Overlay.Components.Pages.Phase
-@using OSL_Overlay.Components.Pages.Vs
+@page "/text/config"
+@using OSL_Overlay.Features.Bo
+@using OSL_Overlay.Features.Patch
+@using OSL_Overlay.Features.Phase
+@using OSL_Overlay.Features.Vs
 
 @* ---------------- Text managament ---------------- *@
-<PageTitle>OSL-Overlay - Texts management</PageTitle>
-
-<style>
-    .section {
-        scroll-margin-top: 10vh;
-    }
-</style>
+<PageTitle>OSL-Overlay - Texts</PageTitle>
 
 <PageHeader Title="Texts" Subtitle="Best of, patch, phase and VS texts shown on the overlays." />
 
-<div id="bo" class="section"><Bo /></div>
-<div id="patch" class="section"><Patch /></div>
-<div id="phase" class="section"><Phase /></div>
-<div id="vs" class="section"><Vs /></div>
+<div id="bo" class="osl-anchor"><Bo /></div>
+<div id="patch" class="osl-anchor"><Patch /></div>
+<div id="phase" class="osl-anchor"><Phase /></div>
+<div id="vs" class="osl-anchor"><Vs /></div>
