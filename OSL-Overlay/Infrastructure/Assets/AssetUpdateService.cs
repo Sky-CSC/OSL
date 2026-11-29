@@ -2,7 +2,7 @@ using OSL_CDragon;
 using Logger = OSL_Utils.Logger;
 using LoggingLevel = OSL_Utils.LoggingLevel;
 
-namespace OSL_Overlay.Services;
+namespace OSL_Overlay.Infrastructure.Assets;
 
 /// <summary>
 /// Keeps the CommunityDragon assets up to date in the background so the application starts immediately,
