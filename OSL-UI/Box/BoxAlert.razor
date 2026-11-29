@@ -1,0 +1,37 @@
+@using System.Text.RegularExpressions
+@using MudBlazor
+
+@* ---------------- Common rendering of the documentation boxes (Tip, Info, Build, Error, Requirement) ---------------- *@
+<MudAlert Severity="@Severity"
+          Variant="Variant.Outlined"
+          Icon="@Icon"
+          ContentAlignment="HorizontalAlignment.Start"
+          Class="my-3">
+    @if (!string.IsNullOrWhiteSpace(Title))
+    {
+        <MudText Typo="Typo.subtitle2"><b>@Title</b></MudText>
+    }
+    @foreach (var line in ParseBr(Text))
+    {
+        <MudText Typo="Typo.body2">@line</MudText>
+    }
+    @ChildContent
+</MudAlert>
+
+@code {
+    [Parameter] public Severity Severity { get; set; } = Severity.Normal;
+
+    [Parameter] public string Icon { get; set; } = MudBlazor.Icons.Material.Filled.Info;
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    /// <summary>Text of the box. "&lt;br/&gt;" starts a new line.</summary>
+    [Parameter] public string Text { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private static IEnumerable<string> ParseBr(string text) =>
+        Regex.Split(text ?? string.Empty, @"<br\s*/?>", RegexOptions.IgnoreCase)
+             .Select(l => l.Trim())
+             .Where(l => l.Length > 0);
+}
