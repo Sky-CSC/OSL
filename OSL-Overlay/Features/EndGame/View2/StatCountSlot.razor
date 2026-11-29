@@ -1,0 +1,48 @@
+@using System.Globalization
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@using OSL_Overlay.Features.EndGame.View1
+
+@* ---------------- Elite monster: the number killed or one icon for each monster killed ---------------- *@
+@if (StatStyle.UseImage)
+{
+    <StatImageSlot Class="@Class" Count="@Count" StatStyle="@ImageStyle" />
+}
+else
+{
+    <StatTextSlot Class="@Class" Stat="@Values" StatStyle="@TextStyle" />
+}
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Number of monsters killed by each team.</summary>
+    [Parameter, EditorRequired] public EndGameCountData Count { get; set; } = default!;
+
+    [Parameter, EditorRequired] public EndGameMonsterStatStyle StatStyle { get; set; } = default!;
+
+    /// <summary>Style as the slot of the icons expects it.</summary>
+    private EndGameStatImageStyle ImageStyle => new()
+    {
+        Background = StatStyle.Background,
+        Border = StatStyle.Border,
+        Title = StatStyle.Title,
+        Image = StatStyle.Icon
+    };
+
+    /// <summary>Style as the slot of the texts expects it.</summary>
+    private EndGameStatTextStyle TextStyle => new()
+    {
+        Background = StatStyle.Background,
+        Border = StatStyle.Border,
+        Title = StatStyle.Title,
+        BlueTeam = StatStyle.BlueValue,
+        RedTeam = StatStyle.RedValue
+    };
+
+    private EndGameStatData Values => new()
+    {
+        Blue = Count.Blue.ToString(CultureInfo.InvariantCulture),
+        Red = Count.Red.ToString(CultureInfo.InvariantCulture)
+    };
+}

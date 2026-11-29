@@ -1,0 +1,376 @@
+/* End game - view 2 (3840 x 2160). Everything is under .eg2 so it never touches the view 1. */
+
+.eg2 {
+    position: relative;
+    width: 3840px;
+    height: 2160px;
+    overflow: hidden;
+    background: linear-gradient(90deg, #063742 0%, #410E16 100%);
+    background-size: cover;
+    background-repeat: no-repeat;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+    .eg2 *,
+    .eg2 *::before,
+    .eg2 *::after {
+        box-sizing: border-box;
+    }
+
+    /* ---------------- Headband ---------------- */
+
+    /*
+       The headband is a grid. .team has no box of its own (display: contents): its logo, its name, its tag and its games won
+       are placed in the columns of the headband, the result being in the middle:
+         1 logo | 2 name and tag | 3 games won | 4 result, kills and time | 5 games won | 6 name and tag | 7 logo
+       The columns of the games won (1fr) share the free space, so they are centered between the team and the result.
+    */
+    .eg2 .eg2-header {
+        position: absolute;
+        top: 60px;
+        left: 100px;
+        width: 3640px;
+        height: 240px;
+        display: grid;
+        grid-template-columns: auto auto 1fr auto 1fr auto auto;
+        grid-template-rows: auto auto;
+        align-content: center;
+        align-items: center;
+        padding: 0 50px;
+    }
+
+    .eg2 .team {
+        display: contents;
+    }
+
+        .eg2 .team .team-logo {
+            grid-row: 1 / span 2;
+            width: 170px;
+            height: 170px;
+        }
+
+            .eg2 .team .team-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+        .eg2 .team .team-name,
+        .eg2 .team .team-tag {
+            line-height: 1;
+        }
+
+        .eg2 .team .team-name {
+            grid-row: 1;
+            font-size: 44px;
+        }
+
+        .eg2 .team .team-tag {
+            grid-row: 2;
+            font-size: 130px;
+        }
+
+        /* Games won: same idea as the view 1 (boxes side by side, centered), the size comes from the style (see the variables on .eg2) */
+        .eg2 .team .bo-graphic {
+            grid-row: 1 / span 2;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: var(--eg2-bo-gap, 10px);
+        }
+
+            .eg2 .team .bo-graphic .bo-graphic-slot {
+                flex: none;
+                width: var(--eg2-bo-width, 70px);
+                height: var(--eg2-bo-height, 25px);
+            }
+
+        /* Blue side (left) */
+        .eg2 .team.blue-side .team-logo {
+            grid-column: 1;
+        }
+
+        .eg2 .team.blue-side .team-name,
+        .eg2 .team.blue-side .team-tag {
+            grid-column: 2;
+            margin-left: 36px;
+        }
+
+        .eg2 .team.blue-side .bo-graphic {
+            grid-column: 3;
+        }
+
+        /* Red side (right): the mirror of the blue side */
+        .eg2 .team.red-side .bo-graphic {
+            grid-column: 5;
+            flex-direction: row-reverse;
+        }
+
+        .eg2 .team.red-side .team-name,
+        .eg2 .team.red-side .team-tag {
+            grid-column: 6;
+            margin-right: 36px;
+            text-align: right;
+        }
+
+        .eg2 .team.red-side .team-logo {
+            grid-column: 7;
+        }
+
+    /* Result, kills and game time */
+    .eg2 .eg2-result {
+        grid-column: 4;
+        grid-row: 1 / span 2;
+        display: flex;
+        align-items: center;
+    }
+
+        .eg2 .eg2-result .headband.win {
+            width: 330px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            border-left: 10px solid #fff;
+            border-right: 10px solid #fff;
+        }
+
+        .eg2 .eg2-result .eg2-kills {
+            width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 150px;
+        }
+
+        .eg2 .eg2-result .timer-text {
+            width: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .eg2 .eg2-result .timer-title {
+            font-size: 50px;
+        }
+
+        .eg2 .eg2-result .timer-timer {
+            font-size: 130px;
+            line-height: 1;
+        }
+
+    /* ---------------- Banner ---------------- */
+
+    .eg2 .eg2-banner {
+        position: absolute;
+        top: 320px;
+        left: 100px;
+        width: 3640px;
+        height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 52px;
+        letter-spacing: 3px;
+    }
+
+        .eg2 .eg2-banner .banner-phase::before {
+            content: "|";
+            margin: 0 0.7em;
+        }
+
+    /* ---------------- Boxes ---------------- */
+
+    .eg2 .eg2-panel-title {
+        flex: none;
+        height: 110px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 52px;
+        letter-spacing: 2px;
+    }
+
+    /* ---------------- Game stats (left) ---------------- */
+
+    .eg2 .eg2-stats {
+        position: absolute;
+        top: 440px;
+        left: 100px;
+        width: 1460px;
+        height: 1660px;
+        display: flex;
+        flex-direction: column;
+        padding: 0 30px;
+    }
+
+    .eg2 .eg2-stat {
+        flex: 1 1 0;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 260px 1fr;
+        align-items: center;
+        border-top: 4px solid rgba(255, 255, 255, 0.35);
+    }
+
+        /* The two sides: the number, or the icons packed against the title */
+        .eg2 .eg2-stat .blue-team,
+        .eg2 .eg2-stat .red-team {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            font-size: 80px;
+        }
+
+        .eg2 .eg2-stat .blue-team {
+            justify-content: flex-end;
+            padding-right: 20px;
+        }
+
+        .eg2 .eg2-stat .red-team {
+            justify-content: flex-start;
+            padding-left: 20px;
+        }
+
+        .eg2 .eg2-stat .title {
+            font-size: 44px;
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        /* Icons shrink when a team has many of them */
+        .eg2 .eg2-stat .blue-team .image,
+        .eg2 .eg2-stat .red-team .image {
+            flex: 0 1 90px;
+            min-width: 0;
+            height: 90px;
+        }
+
+            .eg2 .eg2-stat .blue-team .image img,
+            .eg2 .eg2-stat .red-team .image img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+        .eg2 .eg2-stat.bans .blue-team .image,
+        .eg2 .eg2-stat.bans .red-team .image {
+            flex: 0 1 84px;
+            height: 84px;
+        }
+
+    /* ---------------- Right column ---------------- */
+
+    .eg2 .eg2-right {
+        position: absolute;
+        top: 440px;
+        left: 1600px;
+        width: 2140px;
+        height: 1660px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* The boxes share the height: without the logos band the other two are higher */
+    .eg2 .eg2-panel {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .eg2 .eg2-damage {
+        flex: 780 1 0;
+    }
+
+    .eg2 .eg2-golds {
+        flex: 640 1 0;
+    }
+
+    .eg2 .eg2-logos {
+        flex: 200 1 0;
+    }
+
+    /* ---------------- Statistic of the players ---------------- */
+
+    .eg2 .eg2-versus {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        padding: 0 30px;
+    }
+
+        .eg2 .eg2-versus .versus-row {
+            display: grid;
+            grid-template-columns: 120px 1fr 1fr 120px;
+            column-gap: 20px;
+            align-items: center;
+        }
+
+        .eg2 .eg2-versus .versus-image {
+            width: 120px;
+            height: 120px;
+        }
+
+            .eg2 .eg2-versus .versus-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .eg2 .eg2-versus .versus-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            min-width: 0;
+        }
+
+            .eg2 .eg2-versus .versus-side.red-team {
+                align-items: flex-end;
+            }
+
+        /* The name keeps its case (a pseudo is not written in capitals) */
+        .eg2 .eg2-versus .versus-name {
+            font-size: 38px;
+            line-height: 44px;
+            text-transform: none;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .eg2 .eg2-versus .versus-stat {
+            font-size: 40px;
+            line-height: 48px;
+        }
+
+        .eg2 .eg2-versus .versus-bar {
+            height: 24px;
+            max-width: 100%;
+        }
+
+    /* ---------------- Gold difference ---------------- */
+
+    .eg2 .eg2-golds-info {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .eg2 .eg2-golds-info .golds {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }

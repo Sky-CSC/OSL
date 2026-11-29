@@ -1,0 +1,54 @@
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@inject EndGameDataService DataService
+
+@* ---------------- Players face to face: a row for each pair, the bar of the blue player on the left, the one of the red player on the right ---------------- *@
+<div class="@Class">
+    @for (int i = 0; i < Rows; i++)
+    {
+        EndGamePlayerData blue = i < BluePlayers.Count ? BluePlayers[i] : new();
+        EndGamePlayerData red = i < RedPlayers.Count ? RedPlayers[i] : new();
+        EndGamePlayerStyle blueStyle = i < BlueStyles.Count ? BlueStyles[i] : new();
+        EndGamePlayerStyle redStyle = i < RedStyles.Count ? RedStyles[i] : new();
+        <div class="versus-row">
+            <Image Class="versus-image blue-team-image" Img="@ChampionImage(blue, blueStyle)" />
+            <div class="versus-side blue-team">
+                <Txt Class="versus-name" Text="@blueStyle.Name.WithWords(blue.Name)" />
+                <Txt Class="versus-stat" Text="@StatFormat.Format(blueStyle.Stat.WithWords(blue.Stat))" />
+                <div class="versus-bar" style="background:@blueStyle.Bar.Background; @blueStyle.Bar.Border; width:@EndGameBarCalculator.Width(blue.Stat, _max);"></div>
+            </div>
+            <div class="versus-side red-team">
+                <Txt Class="versus-name" Text="@redStyle.Name.WithWords(red.Name)" />
+                <Txt Class="versus-stat" Text="@StatFormat.Format(redStyle.Stat.WithWords(red.Stat))" />
+                <div class="versus-bar" style="background:@redStyle.Bar.Background; @redStyle.Bar.Border; width:@EndGameBarCalculator.Width(red.Stat, _max);"></div>
+            </div>
+            <Image Class="versus-image red-team-image" Img="@ChampionImage(red, redStyle)" />
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Players of the blue team.</summary>
+    [Parameter, EditorRequired] public List<EndGamePlayerData> BluePlayers { get; set; } = default!;
+
+    /// <summary>Players of the red team.</summary>
+    [Parameter, EditorRequired] public List<EndGamePlayerData> RedPlayers { get; set; } = default!;
+
+    /// <summary>Style of each player of the blue team.</summary>
+    [Parameter, EditorRequired] public List<EndGamePlayerStyle> BlueStyles { get; set; } = default!;
+
+    /// <summary>Style of each player of the red team.</summary>
+    [Parameter, EditorRequired] public List<EndGamePlayerStyle> RedStyles { get; set; } = default!;
+
+    /// <summary>Best value of the two teams: the bar of this value is the longest.</summary>
+    private double _max;
+
+    private int Rows => Math.Max(BluePlayers.Count, RedPlayers.Count);
+
+    protected override void OnParametersSet() => _max = EndGameBarCalculator.Max(BluePlayers, RedPlayers);
+
+    private OSL_Overlay.Shared.Models.Image ChampionImage(EndGamePlayerData player, EndGamePlayerStyle style) =>
+        new(DataService.GetChampionTile(player.ChampionId), string.Empty, style.Image.Border);
+}

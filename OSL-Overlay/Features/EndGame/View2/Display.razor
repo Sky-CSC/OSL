@@ -1,0 +1,125 @@
+@page "/endgame/view2"
+@using OSL_Overlay.Features.Bo.Data
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@using OSL_Overlay.Features.EndGame.View1
+@using OSL_Overlay.Features.Phase.Data
+@using OSL_Overlay.Features.Team.Data
+@layout OSL_Overlay.Components.Layout.EmptyLayout
+@inherits OverlayView
+@inject EndGameDataService DataService
+@inject TeamDataService TeamService
+@inject BoDataService BoService
+@inject PhaseDataService PhaseService
+@inject StyleStore<EndGameView2Style> ViewStyle
+
+<PageTitle>OSL-Overlay - EndGame - View2</PageTitle>
+
+<link rel="stylesheet" href="@Assets["css/endgame/View2.css"]" />
+
+@{
+    // Data and style are read once per render: the data is a snapshot
+    EndGameData data = DataService.Data;
+    EndGameView2Style style = ViewStyle.Current;
+    EndGameHeadbandStyle headband = style.Headband;
+    EndGameView2GameStatsStyle stats = style.GameStats;
+    TeamData blue = TeamService.Blue;
+    TeamData red = TeamService.Red;
+    BoData blueBo = BoService.Blue;
+    BoData redBo = BoService.Red;
+    PhaseData phase = PhaseService.Data;
+
+    // The kills are read from the KDA
+    string blueKills = EndGameDerivedData.Kills(data.Kda.Blue).ToString();
+    string redKills = EndGameDerivedData.Kills(data.Kda.Red).ToString();
+
+    // Without the logos band, the chart can be higher
+    bool showLogos = style.LogosBand.Show;
+    int goldsHeight = showLogos ? 500 : 600;
+}
+
+<div class="eg2" style="background:@style.Background; @style.Border; --eg2-bo-width:@(style.BoGraphic.SlotWidth)px; --eg2-bo-height:@(style.BoGraphic.SlotHeight)px; --eg2-bo-gap:@(style.BoGraphic.Gap)px;">
+
+    @* ---------------- Headband: teams, result, kills and game time ---------------- *@
+    <div class="eg2-header" style="background:@headband.Background; @headband.Border;">
+        <TeamSlot Class="@headband.BlueTeam.Side"
+                  ShowLogo="@headband.BlueTeam.ShowLogo" Logo="@blue.Logo"
+                  ShowName="@headband.BlueTeam.ShowName" Name="@headband.BlueTeam.Name.WithWords(blue.Name)"
+                  ShowTag="@headband.BlueTeam.ShowTag" Tag="@headband.BlueTeam.Tag.WithWords(blue.Tag)"
+                  ShowBo="@headband.BlueTeam.BoGraphic.Show" BoGames="@blueBo.Games" BoWins="@blueBo.Wins"
+                  WinBackground="@headband.BlueTeam.BoGraphic.Win.Background" WinBorder="@headband.BlueTeam.BoGraphic.Win.Border"
+                  UndefBackground="@headband.BlueTeam.BoGraphic.Undef.Background" UndefBorder="@headband.BlueTeam.BoGraphic.Undef.Border" />
+
+        <div class="eg2-result">
+            @* ---------------- Blue result and kills ---------------- *@
+            <Txt Class="headband win" Text="@(data.Blue.Win ? headband.WinText.LabelWithBorder() : headband.LossText.LabelWithBorder())" />
+            <Txt Class="eg2-kills blue-kills" Text="@style.Kills.BlueTeam.WithWords(blueKills)" />
+
+            @* ---------------- Game time ---------------- *@
+            <GameTime Class="timer-text"
+                      Title="@headband.Title.Label()"
+                      Timer="@headband.Timer.WithWords(data.Timer)" />
+
+            @* ---------------- Red kills and result ---------------- *@
+            <Txt Class="eg2-kills red-kills" Text="@style.Kills.RedTeam.WithWords(redKills)" />
+            <Txt Class="headband win" Text="@(data.Red.Win ? headband.WinText.LabelWithBorder() : headband.LossText.LabelWithBorder())" />
+        </div>
+
+        <TeamSlot Class="@headband.RedTeam.Side"
+                  ShowLogo="@headband.RedTeam.ShowLogo" Logo="@red.Logo"
+                  ShowName="@headband.RedTeam.ShowName" Name="@headband.RedTeam.Name.WithWords(red.Name)"
+                  ShowTag="@headband.RedTeam.ShowTag" Tag="@headband.RedTeam.Tag.WithWords(red.Tag)"
+                  ShowBo="@headband.RedTeam.BoGraphic.Show" BoGames="@redBo.Games" BoWins="@redBo.Wins"
+                  WinBackground="@headband.RedTeam.BoGraphic.Win.Background" WinBorder="@headband.RedTeam.BoGraphic.Win.Border"
+                  UndefBackground="@headband.RedTeam.BoGraphic.Undef.Background" UndefBorder="@headband.RedTeam.BoGraphic.Undef.Border" />
+    </div>
+
+    @* ---------------- Banner: event and phase ---------------- *@
+    <div class="eg2-banner" style="background:@style.EventBanner.Background; @style.EventBanner.Border;">
+        <Txt Class="banner-event" Text="@style.EventBanner.Event.WithWords(phase.Event)" />
+        <Txt Class="banner-phase" Text="@style.EventBanner.Phase.WithWords(phase.Phase)" />
+    </div>
+
+    @* ---------------- Game stats ---------------- *@
+    <div class="eg2-stats" style="background:@stats.Background; @stats.Border;">
+        <Txt Class="eg2-panel-title" Text="@stats.Title.Label()" />
+        <StatTextSlot Class="eg2-stat kda" Stat="@data.Kda" StatStyle="@stats.Kda" />
+        <StatTextSlot Class="eg2-stat golds" Stat="@data.Golds" StatStyle="@stats.Golds" />
+        <StatTextSlot Class="eg2-stat towers" Stat="@data.Towers" StatStyle="@stats.Towers" />
+        <StatDrakeSlot Class="eg2-stat drakes" Events="@data.Events" StatStyle="@stats.Drakes" />
+        <StatCountSlot Class="eg2-stat elders" Count="@data.Elders" StatStyle="@stats.Elders" />
+        <StatCountSlot Class="eg2-stat barons" Count="@data.Barons" StatStyle="@stats.Barons" />
+        <StatCountSlot Class="eg2-stat herald" Count="@data.Herald" StatStyle="@stats.Herald" />
+        <StatCountSlot Class="eg2-stat voidgrubs" Count="@data.VoidGrubs" StatStyle="@stats.VoidGrubs" />
+        <BanEndGameSlot Class="eg2-stat bans" BlueBans="@data.BlueBans" RedBans="@data.RedBans" BanStyle="@stats.Bans" />
+    </div>
+
+    <div class="eg2-right">
+        @* ---------------- Statistic of the players ---------------- *@
+        <div class="eg2-panel eg2-damage" style="background:@style.ChampionStats.Background; @style.ChampionStats.Border;">
+            <Txt Class="eg2-panel-title" Text="@style.ChampionStats.Title.WithWords(data.StatisticTitle)" />
+            <ChampionVersusSlot Class="eg2-versus"
+                                BluePlayers="@data.BluePlayers" RedPlayers="@data.RedPlayers"
+                                BlueStyles="@style.ChampionStats.BlueTeam" RedStyles="@style.ChampionStats.RedTeam" />
+        </div>
+
+        @* ---------------- Gold difference ---------------- *@
+        <div class="eg2-panel eg2-golds" style="background:@style.Golds.Background; @style.Golds.Border;">
+            <Txt Class="eg2-panel-title" Text="@style.Golds.Title.Label()" />
+            <GoldsEndGameSlot Class="eg2-golds-info"
+                              GoldsStyle="@style.Golds" Events="@data.Events" Time="@data.Timer"
+                              Width="2000" Height="@goldsHeight" IntervalMinutes="10" ExtraWidth="0" LeftMargin="150"
+                              ShowArea="true" ShowPoints="false" ExactTimeScale="true" ShowBox="false" />
+        </div>
+
+        @* ---------------- Logos band (left empty: the logos are in the background image) ---------------- *@
+        @if (showLogos)
+        {
+            <div class="eg2-panel eg2-logos" style="background:@style.LogosBand.Background; @style.LogosBand.Border;"></div>
+        }
+    </div>
+</div>
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService, ViewStyle, TeamService, BoService, PhaseService];
+}

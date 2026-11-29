@@ -1,0 +1,60 @@
+@using System.Globalization
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@using OSL_Overlay.Features.EndGame.View1
+
+@* ---------------- Dragons: the number killed or one icon for each dragon killed ---------------- *@
+@if (StatStyle.UseImage)
+{
+    <StatDragonSlot Class="@Class" Events="@Events" DrakeStyle="@IconStyle" />
+}
+else
+{
+    <StatTextSlot Class="@Class" Stat="@Values" StatStyle="@TextStyle" />
+}
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Events of the game (the dragons killed are counted or drawn in this order).</summary>
+    [Parameter, EditorRequired] public List<EndGameEventData> Events { get; set; } = default!;
+
+    [Parameter, EditorRequired] public EndGameDrakeStatStyle StatStyle { get; set; } = default!;
+
+    /// <summary>Style as the slot of the dragons expects it.</summary>
+    private EndGameDrakeStyle IconStyle => new()
+    {
+        Background = StatStyle.Background,
+        Border = StatStyle.Border,
+        Title = StatStyle.Title,
+        Air = new() { Image = StatStyle.Icons.Air },
+        Chemtech = new() { Image = StatStyle.Icons.Chemtech },
+        Earth = new() { Image = StatStyle.Icons.Earth },
+        Fire = new() { Image = StatStyle.Icons.Fire },
+        Hextech = new() { Image = StatStyle.Icons.Hextech },
+        Water = new() { Image = StatStyle.Icons.Water }
+    };
+
+    /// <summary>Style as the slot of the texts expects it.</summary>
+    private EndGameStatTextStyle TextStyle => new()
+    {
+        Background = StatStyle.Background,
+        Border = StatStyle.Border,
+        Title = StatStyle.Title,
+        BlueTeam = StatStyle.BlueValue,
+        RedTeam = StatStyle.RedValue
+    };
+
+    private EndGameStatData Values
+    {
+        get
+        {
+            EndGameCountData count = EndGameDerivedData.Drakes(Events);
+            return new()
+            {
+                Blue = count.Blue.ToString(CultureInfo.InvariantCulture),
+                Red = count.Red.ToString(CultureInfo.InvariantCulture)
+            };
+        }
+    }
+}

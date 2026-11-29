@@ -1,0 +1,824 @@
+{
+  "Background": "",
+  "Border": "",
+  "Headband": {
+    "Background": "#00000055",
+    "Border": "border:8px solid #c99d53",
+    "Title": {
+      "Txt": "Game Time",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "Timer": {
+      "Txt": "35:38",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "WinText": {
+      "Txt": "Win",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "LossText": {
+      "Txt": "Loss",
+      "Font": "Anton",
+      "Color": "#FFFFFFBF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "BlueTeam": {
+      "Side": "blue-side",
+      "ShowLogo": true,
+      "ShowName": true,
+      "ShowTag": true,
+      "Name": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFFCC",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "Tag": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BoGraphic": {
+        "Show": true,
+        "Win": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "",
+          "Background": "#ffffff",
+          "Border": "5px solid #ffffff",
+          "Align": ""
+        },
+        "Undef": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "",
+          "Background": "#ffffff00",
+          "Border": "5px solid #ffffff",
+          "Align": ""
+        }
+      }
+    },
+    "RedTeam": {
+      "Side": "red-side",
+      "ShowLogo": true,
+      "ShowName": true,
+      "ShowTag": true,
+      "Name": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFFCC",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "Tag": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BoGraphic": {
+        "Show": true,
+        "Win": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "",
+          "Background": "#ffffff",
+          "Border": "5px solid #ffffff",
+          "Align": ""
+        },
+        "Undef": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "",
+          "Background": "#ffffff00",
+          "Border": "5px solid #ffffff",
+          "Align": ""
+        }
+      }
+    }
+  },
+  "Kills": {
+    "BlueTeam": {
+      "Txt": "",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "RedTeam": {
+      "Txt": "",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    }
+  },
+  "BoGraphic": {
+    "SlotWidth": 70,
+    "SlotHeight": 30,
+    "Gap": 10
+  },
+  "EventBanner": {
+    "Background": "#00000055",
+    "Border": "border:8px solid #c99d53",
+    "Event": {
+      "Txt": "Event",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "Phase": {
+      "Txt": "Phase",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "Date": {
+      "Txt": "",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    }
+  },
+  "GameStats": {
+    "Background": "#00000055",
+    "Border": "border:8px solid #c99d53",
+    "Title": {
+      "Txt": "Game Stats",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "Kda": {
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "KDA",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueTeam": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedTeam": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      }
+    },
+    "Golds": {
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Golds",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueTeam": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedTeam": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      }
+    },
+    "Towers": {
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Towers",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueTeam": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedTeam": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      }
+    },
+    "Drakes": {
+      "UseImage": true,
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Drakes",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "Icons": {
+        "Air": {
+          "Path": "assets/epicmonsters/dragons/cloud/cloud_scoreboard.png",
+          "Background": "",
+          "Border": ""
+        },
+        "Chemtech": {
+          "Path": "assets/epicmonsters/dragons/chemtech/chemtech_scoreboard.png",
+          "Background": "",
+          "Border": ""
+        },
+        "Earth": {
+          "Path": "assets/epicmonsters/dragons/mountain/mountain_scoreboard.png",
+          "Background": "",
+          "Border": ""
+        },
+        "Fire": {
+          "Path": "assets/epicmonsters/dragons/infernal/infernal_scoreboard.png",
+          "Background": "",
+          "Border": ""
+        },
+        "Hextech": {
+          "Path": "assets/epicmonsters/dragons/hextech/hextech_scoreboard.png",
+          "Background": "",
+          "Border": ""
+        },
+        "Water": {
+          "Path": "assets/epicmonsters/dragons/ocean/ocean_scoreboard.png",
+          "Background": "",
+          "Border": ""
+        }
+      }
+    },
+    "Elders": {
+      "UseImage": false,
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Elders",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "Icon": {
+        "Path": "assets/epicmonsters/dragons/elder/elder_circle.png",
+        "Background": "",
+        "Border": ""
+      }
+    },
+    "Barons": {
+      "UseImage": false,
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Barons",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "Icon": {
+        "Path": "assets/epicmonsters/baron/baron_circle.png",
+        "Background": "",
+        "Border": ""
+      }
+    },
+    "Herald": {
+      "UseImage": false,
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Heralds",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "Icon": {
+        "Path": "assets/epicmonsters/herald/herald_circle.png",
+        "Background": "",
+        "Border": ""
+      }
+    },
+    "VoidGrubs": {
+      "UseImage": false,
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Void Grubs",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "RedValue": {
+        "Txt": "",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "Icon": {
+        "Path": "assets/epicmonsters/voidgrub/voidgrub_circle.png",
+        "Background": "",
+        "Border": ""
+      }
+    },
+    "Bans": {
+      "Background": "",
+      "Border": "",
+      "Title": {
+        "Txt": "Bans",
+        "Font": "Anton",
+        "Color": "#FFFFFF",
+        "Background": "",
+        "Border": "",
+        "Align": ""
+      },
+      "BlueTeam": [
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        }
+      ],
+      "RedTeam": [
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        },
+        {
+          "Border": ""
+        }
+      ]
+    }
+  },
+  "ChampionStats": {
+    "Background": "#00000055",
+    "Border": "border:8px solid #c99d53",
+    "Title": {
+      "Txt": "Damage Dealt To Champions",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "BlueTeam": [
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#0B849E",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#0B849E",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#0B849E",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#0B849E",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#0B849E",
+          "Border": ""
+        }
+      }
+    ],
+    "RedTeam": [
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#BE1E37",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#BE1E37",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#BE1E37",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#BE1E37",
+          "Border": ""
+        }
+      },
+      {
+        "Image": {
+          "Border": ""
+        },
+        "Name": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Stat": {
+          "Txt": "",
+          "Font": "Anton",
+          "Color": "#FFFFFF",
+          "Background": "",
+          "Border": "",
+          "Align": ""
+        },
+        "Bar": {
+          "Background": "#BE1E37",
+          "Border": ""
+        }
+      }
+    ]
+  },
+  "Golds": {
+    "Background": "#00000055",
+    "Border": "border:8px solid #c99d53",
+    "Title": {
+      "Txt": "Gold Difference Over Time",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "BlueGoldsColor": "#0B849E",
+    "BlueText": {
+      "Txt": "",
+      "Font": "Anton",
+      "Color": "#0B849E",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "RedGoldsColor": "#BE1E37",
+    "RedText": {
+      "Txt": "",
+      "Font": "Anton",
+      "Color": "#BE1E37",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "CommonGoldsColor": "#FFFFFF",
+    "CommonText": {
+      "Txt": "",
+      "Font": "Anton",
+      "Color": "#FFFFFF",
+      "Background": "",
+      "Border": "",
+      "Align": ""
+    },
+    "GoldLinkColor": "#c99d53",
+    "BackgroundChartColor": "#FFFFFF88"
+  },
+  "LogosBand": {
+    "Show": false,
+    "Background": "#00000055",
+    "Border": "border:8px solid #c99d53"
+  }
+}
