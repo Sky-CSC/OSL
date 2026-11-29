@@ -1,60 +1,107 @@
 @page "/riot-api"
 @rendermode InteractiveServer
-@inject OSL_Server.Services.LeagueClient LeagueClient
-@using OSL_Server.Schema
-@inject ISnackbar Snackbar
 @implements IDisposable
+@inject OSL_Server.Services.LeagueClientState State
+@inject OSL_Server.Services.RiotApiKeyStore KeyStore
+@inject ISnackbar Snackbar
 
 <PageTitle>OSL-Server : Riot Api</PageTitle>
 
-<MudText Typo="Typo.h4" GutterBottom="true">Riot Api</MudText>
-<MudText Class="mb-8">Information about <MudLink Href="https://developer.riotgames.com/apis" Target="_blank" Typo="Typo.body2" Color="Color.Primary"> Riot Api </MudLink></MudText>
+<PageHeader Title="Riot API"
+            Subtitle="Riot Developer API key, used to get data from the online Riot APIs.">
+    <Actions>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <StatusChip Text="@StatusView.RiotKeyText(State.RiotApiKeyValid)"
+                        Icon="@StatusView.RiotKeyIcon(State.RiotApiKeyValid)"
+                        Color="@StatusView.RiotKeyColor(State.RiotApiKeyValid)" />
+            <MudButton Href="https://developer.riotgames.com/apis"
+                       Target="_blank"
+                       Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       EndIcon="@Icons.Material.Filled.OpenInNew">
+                Riot Developer Portal
+            </MudButton>
+        </MudStack>
+    </Actions>
+</PageHeader>
 
-<StyleFieldEditor Label="Riot Game Development Portal Api Key"
-                  Type="text"
-                  Value="@RiotGameDevelopementPortalConfig.ApiKey"
-                  ValueChanged="v => OnStyleChanged(val => RiotGameDevelopementPortalConfig.ApiKey = val, v)"
-                  BorderColor="var(--mud-palette-primary)"
-                  Placeholder="Your Api Key" />
+<UnsavedChangesGuard Active="@IsModified" />
 
+@* ---------------- API key ---------------- *@
+<SectionCard Title="API key" Caption="Create or renew your key on the Riot Developer Portal.">
+    <MudTextField T="string"
+                  @bind-Value="_apiKey"
+                  Label="Riot Game Development Portal API key"
+                  Placeholder="Your API key"
+                  Variant="Variant.Outlined"
+                  Margin="Margin.Dense"
+                  Immediate="true"
+                  InputType="@(_showKey ? InputType.Text : InputType.Password)"
+                  Adornment="Adornment.End"
+                  AdornmentIcon="@(_showKey ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                  OnAdornmentClick="@(() => _showKey = !_showKey)"
+                  AdornmentAriaLabel="Show or hide the key"
+                  Style="max-width:560px;" />
 
-<MudStack Row="true">
-    @* ---------------- Save config ---------------- *@
-    <MudButton OnClick="SaveConfig" Variant="Variant.Outlined" Color="Color.Success">
-        Save
-    </MudButton>
-    @* Display if api key is valid or not*@
-    @switch (LeagueClient.RiotApiKeyValid)
+    @* Display if the saved api key is valid or not *@
+    @switch (State.RiotApiKeyValid)
     {
         case OSL_Server.Services.RiotApiKeyStatus.Valid:
-            <MudAlert Severity="Severity.Success">
-                Riot Api Key is valid
+            <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mt-4">
+                Riot API key is valid.
             </MudAlert>
             break;
         case OSL_Server.Services.RiotApiKeyStatus.Invalid:
-            <MudAlert Severity="Severity.Error">
-                Riot Api Key is not valid
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mt-4">
+                Riot API key is not valid.
             </MudAlert>
             break;
         case OSL_Server.Services.RiotApiKeyStatus.NotTested:
-            <MudAlert Severity="Severity.Warning">
-                Riot Api Key status unknown (Check if <MudLink Href="leagueclient">League Client</MudLink> is running)
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mt-4">
+                Riot API key status unknown (check if <MudLink Href="leagueclient">League Client</MudLink> is running).
             </MudAlert>
             break;
     }
-</MudStack>
-<br />
-<RiotApiStatus PlatformData="@LeagueClient.Status" />
+
+    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mt-4">
+        <MudButton OnClick="SaveConfig"
+                   Variant="Variant.Filled"
+                   Color="Color.Success"
+                   StartIcon="@Icons.Material.Filled.Save"
+                   Disabled="@(!IsModified)">
+            Save
+        </MudButton>
+        <MudButton OnClick="DiscardChanges"
+                   Variant="Variant.Outlined"
+                   Color="Color.Error"
+                   StartIcon="@Icons.Material.Filled.Undo"
+                   Disabled="@(!IsModified)">
+            Discard
+        </MudButton>
+        @if (IsModified)
+        {
+            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">Unsaved changes</MudChip>
+        }
+    </MudStack>
+</SectionCard>
+
+@* ---------------- Platform status ---------------- *@
+<SectionCard Title="Platform status" Caption="Maintenances and incidents reported by Riot.">
+    <RiotApiStatus PlatformData="@State.Status" />
+</SectionCard>
 
 @code {
+    private string _apiKey = string.Empty;
+    private string _savedKey = string.Empty;
+    private bool _showKey;
 
-    private bool isRunning;
-    private RiotGameDevelopementPortalConfig RiotGameDevelopementPortalConfig = new RiotGameDevelopementPortalConfig();
+    private bool IsModified => _apiKey != _savedKey;
 
     protected override void OnInitialized()
     {
-        RiotGameDevelopementPortalConfig.ApiKey = LeagueClient.GetApiKey();
-        LeagueClient.OnChange += OnServiceChanged;
+        _savedKey = KeyStore.ApiKey;
+        _apiKey = _savedKey;
+        State.OnChange += OnServiceChanged;
     }
 
     private void OnServiceChanged()
@@ -64,23 +111,22 @@
 
     public void Dispose()
     {
-        LeagueClient.OnChange -= OnServiceChanged;
+        State.OnChange -= OnServiceChanged;
     }
 
-    private async Task SaveConfig()
+    private void SaveConfig()
     {
-        await LeagueClient.UpdateApiKey(RiotGameDevelopementPortalConfig.ApiKey);
+        if (!IsModified)
+            return;
+
+        // The League Client service sees the change by itself and starts again with the new key
+        KeyStore.Update(_apiKey);
+        _savedKey = _apiKey;
         Snackbar.Add("Riot Api Key updated", Severity.Success);
     }
 
-
-    /// <summary>
-    /// Style changed string
-    /// </summary>
-    /// <param name="setter"></param>
-    /// <param name="newValue"></param>
-    private void OnStyleChanged(Action<string> setter, string newValue)
+    private void DiscardChanges()
     {
-        setter(newValue);
+        _apiKey = _savedKey;
     }
 }

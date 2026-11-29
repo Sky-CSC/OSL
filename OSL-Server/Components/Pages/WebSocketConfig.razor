@@ -1,204 +1,241 @@
 @page "/config/websocket"
 @rendermode InteractiveServer
-@using OSL_Server.WebSocketServer
-@inject WebSocketServer WsServer
+@using Newtonsoft.Json
+@using OSL_Utils
 @using OSL_Utils.WebSocket
-@using OSL_Utils.Generator
+@using OSL_Server.WebSocketServer
+@inject OSL_Server.WebSocketServer.WebSocketServer WsServer
 @inject ISnackbar Snackbar
 @inject IJSRuntime JSRuntime
 @implements IDisposable
 
 <PageTitle>OSL-Server : Web Socket Config</PageTitle>
 
-<MudText Typo="Typo.h4" GutterBottom="true">
-    Web Socket Config
-    <MudChip T="string"
-             Icon="@GetWebSocketStateIcon()"
-             Color="@GetWebSocketStateColor()"
-             Variant="Variant.Filled">
-        @GetWebSocketStateText()
-    </MudChip>
-</MudText>
+<PageHeader Title="Web Socket Config"
+            Subtitle="Address, port and tokens used by OSL-Overlay to connect to OSL-Server.">
+    <Actions>
+        <StatusChip Text="@StatusView.WebSocketText(WsServer.State)"
+                    Icon="@StatusView.WebSocketIcon(WsServer.State)"
+                    Color="@StatusView.WebSocketColor(WsServer.State)" />
+    </Actions>
+</PageHeader>
 
-<MudText Typo="Typo.body2">
-    Configure Ip, Port and Tokens for connect OSL-Server and OSL-Overlay.
-</MudText>
-<br />
+<UnsavedChangesGuard Active="@IsModified" />
 
-
-
-<MudStack Row="true">
-    @* ---------------- Ip ---------------- *@
-    <StyleFieldEditor Label="OSL-Server IP"
-                      Type="text"
-                      Value="@WebSocketConf.Ip"
-                      ValueChanged="v => OnStyleChanged(val => WebSocketConf.Ip = val, v)"
-                      BorderColor="var(--mud-palette-primary)"
-                      Placeholder="127.0.0.1" />
-    @* ---------------- Port ---------------- *@
-    <StyleFieldEditor Label="OSL-Server Port"
-                      Type="intxtoy"
-                      Value="@WebSocketConf.Port.ToString()"
-                      ValueChanged="v => OnStyleChanged(val => WebSocketConf.Port = val, v)"
-                      NumericMin=1024
-                      NumericMax=65535
-                      BorderColor="var(--mud-palette-primary)"
-                      Placeholder="5005" />
-</MudStack>
-
-<MudPaper Class="pa-2 ma-1" Elevation="3" Style="@($"border: 5px solid var(--mud-palette-primary)")">
-    <MudText Typo="Typo.subtitle2">List of token avalable</MudText>
-    <MudStack Row="true" Spacing="2">
-
-        <MudTextField @bind-Value="_newToken"
-                      Label="Token"
-                      Variant="Variant.Outlined"
-                      ReadOnly="true" />
-
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   OnClick="GenerateNewToken">
-            Generate
+@* ---------------- State of the server ---------------- *@
+<SectionCard Title="Server" Caption="State of the WebSocket server">
+    <Actions>
+        <MudButton OnClick="RestartWebSocketServer"
+                   Variant="Variant.Outlined"
+                   Color="Color.Warning"
+                   StartIcon="@Icons.Material.Filled.RestartAlt">
+            Restart server
         </MudButton>
-
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Success"
-                   OnClick="AddToken">
-            Add
-        </MudButton>
-
-    </MudStack>
-
-
-    @if (WebSocketConf.Token is not null)
-    {
-        @foreach (var token in WebSocketConf.Token)
-        {
-
-            <MudText Class="flex-grow-1">
-                @token
-                <MudTooltip Text="Copy"
-                            Placement="Placement.Bottom"
-                            Arrow="true"
-                            Delay="300">
-                    <MudIconButton Icon="@Icons.Material.Filled.ContentCopy"
-                                   Color="Color.Primary"
-                                   OnClick="@(() => CopyToken(token))" />
-                </MudTooltip>
-                <MudTooltip Text="Delete"
-                            Placement="Placement.Bottom"
-                            Arrow="true"
-                            Delay="300">
-                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                   Color="Color.Error"
-                                   OnClick="@(() => RemoveToken(token))" />
-                </MudTooltip>
-
-            </MudText>
-        }
-    }
-
-</MudPaper>
-<br />
-@* ---------------- Save config ---------------- *@
-<MudButton OnClick="SaveConfig" Variant="Variant.Outlined" Color="Color.Success">
-    Save
-</MudButton>
-@* ---------------- Reset to default ---------------- *@
-<MudButton OnClick="ResetConfig" Variant="Variant.Outlined" Color="Color.Error">
-    Reset
-</MudButton>
-@* ---------------- Restart web socket ---------------- *@
-<MudButton OnClick="RestartWebSocketServer" Variant="Variant.Outlined" Color="Color.Warning">
-    Restart Web Socket Server
-</MudButton>
-
-<br />
-<br />
-
-<MudTable Items="@WsServer.Clients.ToList()">
-
-    <HeaderContent>
-        <MudTh>#</MudTh>
-        <MudTh>Id</MudTh>
-        <MudTh>IP</MudTh>
-        <MudTh>Status</MudTh>
-        <MudTh>Authenticated</MudTh>
-        <MudTh>Connected</MudTh>
-        <MudTh>Last Activity</MudTh>
-    </HeaderContent>
-
-    <RowTemplate>
-        <MudTd>
-            @(WsServer.Clients.ToList().IndexOf(context) + 1)
-        </MudTd>
-
-        <MudTd>@context.Id</MudTd>
-
-        <MudTd>@context.IpAddress</MudTd>
-
-        <MudTd>@context.State</MudTd>
-
-        <MudTd>
-            @if (context.Authenticated)
+    </Actions>
+    <ChildContent>
+        <MudAlert Severity="@StatusView.WebSocketSeverity(WsServer.State)" Variant="Variant.Outlined" ContentAlignment="HorizontalAlignment.Start">
+            @if (WsServer.State == WebSocketServerState.Faulted)
             {
-                <MudText Color="Color.Success">
-                    Authenticated
-                </MudText>
+                <span>The server could not start: @WsServer.LastError</span>
             }
             else
             {
-                <MudText Color="Color.Warning">
-                    Waiting Auth
-                </MudText>
+                <span>@StatusView.WebSocketText(WsServer.State) on @WebSocketConf.Ip:@WebSocketConf.Port</span>
             }
-        </MudTd>
+        </MudAlert>
+    </ChildContent>
+</SectionCard>
 
-        <MudTd>
-            @context.ConnectedAt
-        </MudTd>
+@* ---------------- Settings ---------------- *@
+<SectionCard Title="Settings" Caption="Changes are applied to the server when you save.">
+    <MudGrid Spacing="3">
+        <MudItem xs="12" sm="8">
+            <MudTextField T="string"
+                          @bind-Value="WebSocketConf.Ip"
+                          Label="OSL-Server IP"
+                          Placeholder="127.0.0.1"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Immediate="true" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <MudNumericField T="int"
+                             @bind-Value="WebSocketConf.Port"
+                             Label="OSL-Server Port"
+                             Min="1024"
+                             Max="65535"
+                             HideSpinButtons="true"
+                             Variant="Variant.Outlined"
+                             Margin="Margin.Dense" />
+        </MudItem>
+    </MudGrid>
 
-        <MudTd>
-            @context.LastActivity
-        </MudTd>
+    <MudDivider Class="my-4" />
 
-    </RowTemplate>
+    <MudText Typo="Typo.subtitle1"><b>Tokens</b></MudText>
+    <MudText Typo="Typo.caption" Class="mud-text-secondary">Tokens accepted from OSL-Overlay clients.</MudText>
 
-</MudTable>
+    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mt-2">
+        <MudTextField T="string"
+                      @bind-Value="_newToken"
+                      Label="New token"
+                      ReadOnly="true"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Style="max-width:440px;" />
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Key"
+                   OnClick="GenerateNewToken">
+            Generate
+        </MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add"
+                   Disabled="@string.IsNullOrWhiteSpace(_newToken)"
+                   OnClick="AddToken">
+            Add
+        </MudButton>
+    </MudStack>
+
+    @if (WebSocketConf.Token is { Count: > 0 })
+    {
+        @foreach (var token in WebSocketConf.Token)
+        {
+            <div class="osl-row">
+                <span class="osl-row-text">@token</span>
+                <MudTooltip Text="Copy" Placement="Placement.Bottom" Arrow="true" Delay="300">
+                    <MudIconButton Icon="@Icons.Material.Filled.ContentCopy"
+                                   Size="Size.Small"
+                                   Color="Color.Primary"
+                                   OnClick="@(() => CopyToken(token))" />
+                </MudTooltip>
+                <MudTooltip Text="Delete" Placement="Placement.Bottom" Arrow="true" Delay="300">
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                   Size="Size.Small"
+                                   Color="Color.Error"
+                                   OnClick="@(() => RemoveToken(token))" />
+                </MudTooltip>
+            </div>
+        }
+    }
+    else
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary mt-3">No token yet.</MudText>
+    }
+
+    <MudDivider Class="my-4" />
+
+    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+        <MudButton OnClick="SaveConfig"
+                   Variant="Variant.Filled"
+                   Color="Color.Success"
+                   StartIcon="@Icons.Material.Filled.Save"
+                   Disabled="@(!IsModified)">
+            Save
+        </MudButton>
+        <MudButton OnClick="DiscardChanges"
+                   Variant="Variant.Outlined"
+                   Color="Color.Error"
+                   StartIcon="@Icons.Material.Filled.Undo"
+                   Disabled="@(!IsModified)">
+            Discard
+        </MudButton>
+        @if (IsModified)
+        {
+            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">Unsaved changes</MudChip>
+        }
+    </MudStack>
+</SectionCard>
+
+@* ---------------- Connected clients ---------------- *@
+@{ var rows = BuildClientRows(); }
+<SectionCard Title="Connected clients" Caption="OSL-Overlay instances connected to the server.">
+    <Actions>
+        <MudChip T="string" Size="Size.Small" Color="@(rows.Count == 0 ? Color.Default : Color.Success)" Variant="Variant.Filled">
+            @rows.Count connected
+        </MudChip>
+    </Actions>
+    <ChildContent>
+        <MudTable Items="@rows" Dense="true" Hover="true" Elevation="0">
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">No client connected.</MudText>
+            </NoRecordsContent>
+            <HeaderContent>
+                <MudTh>#</MudTh>
+                <MudTh>Id</MudTh>
+                <MudTh>IP</MudTh>
+                <MudTh>Status</MudTh>
+                <MudTh>Authentication</MudTh>
+                <MudTh>Connected</MudTh>
+                <MudTh>Last activity</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="#">@context.Number</MudTd>
+                <MudTd DataLabel="Id">@context.Id</MudTd>
+                <MudTd DataLabel="IP">@context.IpAddress</MudTd>
+                <MudTd DataLabel="Status">@context.State</MudTd>
+                <MudTd DataLabel="Authentication">
+                    @if (context.Authenticated)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined">Authenticated</MudChip>
+                    }
+                    else
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">Waiting auth</MudChip>
+                    }
+                </MudTd>
+                <MudTd DataLabel="Connected">@context.ConnectedAt</MudTd>
+                <MudTd DataLabel="Last activity">@context.LastActivity</MudTd>
+            </RowTemplate>
+        </MudTable>
+    </ChildContent>
+</SectionCard>
 
 @code {
+    private sealed record ClientRow(
+        int Number,
+        string Id,
+        string IpAddress,
+        string State,
+        bool Authenticated,
+        string ConnectedAt,
+        string LastActivity);
 
-    private OSL_Utils.WebSocket.WebSocketConfig WebSocketConf = null;
+    /// <summary>Configuration as saved on the disk.</summary>
+    private OSL_Utils.WebSocket.WebSocketConfig _saved = default!;
+
+    /// <summary>Configuration being edited (a copy of the saved one).</summary>
+    private OSL_Utils.WebSocket.WebSocketConfig WebSocketConf = default!;
+
     private string _newToken = string.Empty;
+
+    private bool IsModified => !WebSocketConf.Equals(_saved);
+
+    protected override void OnInitialized()
+    {
+        LoadSavedConfig();
+        WsServer.OnChange += OnServiceChanged;
+    }
+
+    private void LoadSavedConfig()
+    {
+        _saved = WebSocketConfigService.Load(WsServer.ConfigFilePath);
+
+        // Deep copy, so editing the form never changes the saved configuration
+        WebSocketConf = JsonConvert.DeserializeObject<OSL_Utils.WebSocket.WebSocketConfig>(JsonConvert.SerializeObject(_saved))
+                        ?? WebSocketConfigService.Load(WsServer.ConfigFilePath);
+    }
 
     private void GenerateNewToken()
     {
         _newToken = Generator.GenerateToken();
-        StateHasChanged();
-    }
-
-    /// <summary>
-    /// Style changed string
-    /// </summary>
-    /// <param name="setter"></param>
-    /// <param name="newValue"></param>
-    private void OnStyleChanged(Action<string> setter, string newValue)
-    {
-        setter(newValue);
-    }
-
-    /// <summary>
-    /// Style changed int
-    /// </summary>
-    /// <param name="setter"></param>
-    /// <param name="newValue"></param>
-    private void OnStyleChanged(Action<int> setter, string newValue)
-    {
-        setter(Convert.ToInt32(newValue));
     }
 
     private void AddToken()
     {
+        WebSocketConf.Token ??= [];
+
         if (!string.IsNullOrWhiteSpace(_newToken) && !WebSocketConf.Token.Contains(_newToken))
         {
             WebSocketConf.Token.Add(_newToken);
@@ -208,39 +245,29 @@
 
     private void RemoveToken(string token)
     {
-        WebSocketConf.Token.Remove(token);
+        WebSocketConf.Token?.Remove(token);
     }
 
     private async Task SaveConfig()
     {
-        if (!WebSocketConf.Equals(WebSocketConfigService.Load(WsServer.ConfigFilePath)))
-        {
-            //Reload socket
-            await WsServer.UpdateSocketConfig(WebSocketConf);
-            StateHasChanged();
-        }
+        if (!IsModified)
+            return;
+
+        // Reloads the socket with the new settings
+        await WsServer.UpdateSocketConfig(WebSocketConf);
+        LoadSavedConfig();
+        Snackbar.Add("Web Socket settings saved.", Severity.Success);
     }
 
-    private void ResetConfig()
+    private void DiscardChanges()
     {
-        WebSocketConf = WebSocketConfigService.Load(WsServer.ConfigFilePath);
+        LoadSavedConfig();
+        _newToken = string.Empty;
     }
 
-    protected override void OnInitialized()
+    private async Task RestartWebSocketServer()
     {
-        WebSocketConf = WebSocketConfigService.Load(WsServer.ConfigFilePath);
-        WsServer.OnChange += OnServiceChanged;
-
-    }
-
-    private void OnServiceChanged()
-    {
-        _ = InvokeAsync(StateHasChanged);
-    }
-
-    public void Dispose()
-    {
-        WsServer.OnChange -= OnServiceChanged;
+        await WsServer.RestartAsync();
     }
 
     private async Task CopyToken(string token)
@@ -253,45 +280,24 @@
             Snackbar.Add("Unable to copy the Token.", Severity.Error);
     }
 
-    private async Task RestartWebSocketServer()
+    /// <summary>Snapshot of the connected clients, numbered once per render.</summary>
+    private List<ClientRow> BuildClientRows() =>
+        [.. WsServer.Clients.Select((client, index) => new ClientRow(
+            index + 1,
+            Convert.ToString(client.Id) ?? string.Empty,
+            Convert.ToString(client.IpAddress) ?? string.Empty,
+            Convert.ToString(client.State) ?? string.Empty,
+            client.Authenticated,
+            Convert.ToString(client.ConnectedAt) ?? string.Empty,
+            Convert.ToString(client.LastActivity) ?? string.Empty))];
+
+    private void OnServiceChanged()
     {
-        await WsServer.RestartAsync();
+        _ = InvokeAsync(StateHasChanged);
     }
 
-    private string GetWebSocketStateIcon() => WsServer.State switch
+    public void Dispose()
     {
-        WebSocketServerState.Running => Icons.Material.Filled.CloudDone,
-        WebSocketServerState.Starting => Icons.Material.Filled.Sync,
-        WebSocketServerState.Restarting => Icons.Material.Filled.Autorenew,
-        WebSocketServerState.Stopping => Icons.Material.Filled.SyncDisabled,
-        WebSocketServerState.Stopped => Icons.Material.Filled.CloudOff,
-        WebSocketServerState.Faulted => Icons.Material.Filled.ErrorOutline,
-
-        _ => Icons.Material.Filled.Help
-    };
-
-    private Color GetWebSocketStateColor() => WsServer.State switch
-    {
-        WebSocketServerState.Running => Color.Success,
-        WebSocketServerState.Starting => Color.Info,
-        WebSocketServerState.Restarting => Color.Warning,
-        WebSocketServerState.Stopping => Color.Warning,
-        WebSocketServerState.Stopped => Color.Error,
-        WebSocketServerState.Faulted => Color.Error,
-
-        _ => Color.Default
-    };
-
-    private string GetWebSocketStateText() => WsServer.State switch
-    {
-        WebSocketServerState.Running => "Running",
-        WebSocketServerState.Starting => "Starting",
-        WebSocketServerState.Restarting => "Restarting",
-        WebSocketServerState.Stopping => "Stopping",
-        WebSocketServerState.Stopped => "Stopped",
-        WebSocketServerState.Faulted => $"Error: {WsServer.LastError}",
-
-        _ => "Unknown"
-    };
-
+        WsServer.OnChange -= OnServiceChanged;
+    }
 }
