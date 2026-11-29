@@ -1,0 +1,32 @@
+@using MudBlazor
+@* ---------------- Small state indicator (icon + text + color), optionally a link to the page that manages it ---------------- *@
+<MudTooltip Text="@Tooltip" Placement="Placement.Bottom" Arrow="true" Delay="300" Disabled="@string.IsNullOrEmpty(Tooltip)">
+    <MudChip T="string"
+             Size="@Size"
+             Variant="@Variant"
+             Color="@Color"
+             Icon="@Icon"
+             Href="@Href"
+             Class="@Class">
+        @Text
+    </MudChip>
+</MudTooltip>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] public string? Icon { get; set; }
+
+    [Parameter] public Color Color { get; set; } = Color.Default;
+
+    [Parameter] public Variant Variant { get; set; } = Variant.Filled;
+
+    [Parameter] public Size Size { get; set; } = Size.Medium;
+
+    /// <summary>Makes the chip a link.</summary>
+    [Parameter] public string? Href { get; set; }
+
+    [Parameter] public string? Tooltip { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+}

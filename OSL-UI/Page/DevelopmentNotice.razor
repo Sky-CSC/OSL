@@ -1,0 +1,18 @@
+@using MudBlazor
+@* ---------------- Tells the user a module is not finished yet ---------------- *@
+<MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Icon="@MudBlazor.Icons.Material.Filled.Construction" Class="mb-4">
+    <b>@Title</b>
+    @if (!string.IsNullOrEmpty(Description))
+    {
+        <MudText Typo="Typo.body2">@Description</MudText>
+    }
+    @ChildContent
+</MudAlert>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Customisation of this module is being developed";
+
+    [Parameter] public string? Description { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
