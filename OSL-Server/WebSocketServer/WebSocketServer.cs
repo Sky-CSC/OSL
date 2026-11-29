@@ -5,7 +5,6 @@ using OSL_RGDP.Schema.Riot;
 using OSL_Server.WebSocketServer.Handlers;
 using OSL_Utils;
 using OSL_Utils.WebSocket;
-using System.Buffers;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.WebSockets;
@@ -99,8 +98,10 @@ namespace OSL_Server.WebSocketServer
         /// </summary>
         public WebSocketServer(IEnumerable<IMessageHandler> handlers)
         {
-            ConfigFilePath = OSL_Utils.Path.Combine(".", "WebSocketServer", "WebSocketServerConfig.json");
+            ConfigFilePath = OSL_Utils.Path.Combine(".", "ConfigFiles", "WebSocketServerConfig.json");
             Config = WebSocketConfigService.Load(ConfigFilePath);
+            // No token is shipped with the application: the first start generates one (copy it in OSL-Overlay)
+            WebSocketConfigService.EnsureToken(Config, ConfigFilePath);
 
             foreach (IMessageHandler handler in handlers)
             {
@@ -365,9 +366,9 @@ namespace OSL_Server.WebSocketServer
                 string? text;
                 try
                 {
-                    text = await ReadTextMessageAsync(socket, authenticated ? MaxMessageBytes : MaxUnauthenticatedMessageBytes, cancellationToken).ConfigureAwait(false);
+                    text = await WebSocketTransport.ReadTextMessageAsync(socket, authenticated ? MaxMessageBytes : MaxUnauthenticatedMessageBytes, cancellationToken).ConfigureAwait(false);
                 }
-                catch (MessageTooBigException)
+                catch (WebSocketMessageTooBigException)
                 {
                     _logger.Log(LoggingLevel.WARN, nameof(ReceiveLoopAsync), $"⛔ Client {connection.Info.Id} sent a message that is too big");
                     Close(connection, WebSocketCloseStatus.MessageTooBig, "Message too big");
@@ -499,55 +500,11 @@ namespace OSL_Server.WebSocketServer
             connection.CloseDescription = description;
         }
 
-        private static async Task CloseSocketAsync(ClientConnection connection)
-        {
-            WebSocket socket = connection.Socket;
-            if (socket.State is not (WebSocketState.Open or WebSocketState.CloseReceived))
-                return;
-
-            try
-            {
-                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await socket.CloseAsync(
-                    connection.CloseStatus ?? WebSocketCloseStatus.NormalClosure,
-                    connection.CloseDescription ?? "Closing",
-                    timeout.Token).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is WebSocketException or OperationCanceledException or ObjectDisposedException)
-            {
-                // The client is already gone.
-            }
-        }
-
-        private static async Task<string?> ReadTextMessageAsync(WebSocket socket, int maxBytes, CancellationToken cancellationToken)
-        {
-            byte[] buffer = ArrayPool<byte>.Shared.Rent(8192);
-            try
-            {
-                var message = new ArrayBufferWriter<byte>(1024);
-                ValueWebSocketReceiveResult result;
-                do
-                {
-                    result = await socket.ReceiveAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
-                    if (result.MessageType == WebSocketMessageType.Close)
-                        return null;
-
-                    if (message.WrittenCount + result.Count > maxBytes)
-                        throw new MessageTooBigException();
-
-                    message.Write(buffer.AsSpan(0, result.Count));
-                }
-                while (!result.EndOfMessage);
-
-                return Encoding.UTF8.GetString(message.WrittenSpan);
-            }
-            finally
-            {
-                ArrayPool<byte>.Shared.Return(buffer);
-            }
-        }
-
-        private sealed class MessageTooBigException : Exception;
+        private static Task CloseSocketAsync(ClientConnection connection) =>
+            WebSocketTransport.CloseQuietlyAsync(
+                connection.Socket,
+                connection.CloseStatus ?? WebSocketCloseStatus.NormalClosure,
+                connection.CloseDescription ?? "Closing");
 
         private static void CancelQuietly(CancellationTokenSource source)
         {
@@ -557,6 +514,7 @@ namespace OSL_Server.WebSocketServer
             }
             catch (ObjectDisposedException)
             {
+                // Already disposed, nothing to do.
             }
         }
 
@@ -676,18 +634,8 @@ namespace OSL_Server.WebSocketServer
 
         public Task SetEndGameTimelineAsync(TimelineDto? data) => SetStateAsync(MessageTypes.EndGameTimeline, data);
 
-        private sealed class Envelope<T>
-        {
-            [JsonProperty("type")]
-            public string Type { get; init; } = string.Empty;
-
-            [JsonProperty("data")]
-            public T? Data { get; init; }
-        }
-
         /// <summary>Standard payload {"type": ..., "data": ...}, serialised once.</summary>
-        private static byte[] Serialize<T>(string type, T? data) =>
-            Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new Envelope<T> { Type = type, Data = data }));
+        private static byte[] Serialize<T>(string type, T? data) => WebSocketTransport.Serialize(type, data);
 
         private void SetState(WebSocketServerState state)
         {

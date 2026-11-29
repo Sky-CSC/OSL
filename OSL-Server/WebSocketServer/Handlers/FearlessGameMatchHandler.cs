@@ -1,69 +1,36 @@
-using OSL_Utils.WebSocket;
-using Newtonsoft.Json;
 using OSL_RGDP.Schema.Riot;
 using OSL_RGDP.WebSocketResponse;
 using OSL_Server.Services;
 using OSL_Utils;
+using OSL_Utils.WebSocket;
 
 namespace OSL_Server.WebSocketServer.Handlers
 {
     /// <summary>
-    /// Example handler for the MessageTypes.Skynet message type.
+    /// Handler for the MessageTypes.FearlessGameMatch message type.
     /// </summary>
     /// <remarks>
-    /// When a client sends a message of type <c>skynet</c>, 
-    /// this handler responds with a broadcast to all clients.
+    /// The client sends the id of a match and the index of the game in the series: the handler gets the match
+    /// from the Riot API and broadcasts it to all clients.
     /// </remarks>
-    public class FearlessGameMatchHandler : IMessageHandler
+    public sealed class FearlessGameMatchHandler(RiotApiAccessor riotApi)
+        : RiotApiMessageHandler<FearlessMatchId>(MessageTypes.FearlessGameMatch, riotApi)
     {
-        private static readonly Logger _logger = new("FearlessGameMatchHandler");
-
-
-        private readonly IServiceProvider _serviceProvider;
-
-        public FearlessGameMatchHandler(IServiceProvider serviceProvider)
-        {
-            _serviceProvider = serviceProvider;
-        }
-
         /// <inheritdoc />
-        public string Type => MessageTypes.FearlessGameMatch;
-
-        /// <inheritdoc />
-        public async Task HandleAsync(WebSocketServer server, System.Net.WebSockets.WebSocket client, object? rawData)
+        protected override async Task OnMessageAsync(WebSocketServer server, OSL_RGDP.RiotGameDeveloperPortal rgdp, FearlessMatchId request)
         {
-            var leagueClient = _serviceProvider.GetRequiredService<LeagueClient>();
+            HandlerLogger.Log(LoggingLevel.INFO, nameof(OnMessageAsync), $"🌍 Fearless received: Match id :{request.MatchId}, Index {request.Index}");
 
-            try
+            // Get data from OSL_RGDP
+            MatchDto? match = rgdp.Match.Match(request.MatchId);
+            if (match == null)
             {
-                var data = rawData?.ToString();
-                if (data == null)
-                {
-                    _logger.Log(LoggingLevel.WARN, "HandleAsync()", "⚠️ Received null data");
-                    return;
-                }
-                var json = JsonConvert.DeserializeObject<FearlessMatchId>(data);
-                if (json == null)
-                {
-                    _logger.Log(LoggingLevel.WARN, "HandleAsync()", "⚠️ Deserialized data is null");
-                    return;
-                }
-                _logger.Log(LoggingLevel.INFO, "HandleAsync()", $"🌍 Fearless received: Match id :{json.MatchId}, Index {json.Index}");
+                HandlerLogger.Log(LoggingLevel.ERROR, nameof(OnMessageAsync), "⚠️ Match data is null");
+                return;
+            }
 
-                // TODO : get data from OSL_RGDP
-                MatchDto? match = leagueClient.rgdp.Match.Match(json.MatchId);
-                if (match == null)
-                {
-                    _logger.Log(LoggingLevel.ERROR, "HandleAsync()", "⚠️ Match data is null");
-                    return;
-                }
-                FearlessMatchDto response = new(json.Index, match);
-                await server.BroadcastAsync(MessageTypes.FearlessGameMatch, response);
-            }
-            catch (Exception ex)
-            {
-                _logger.Log(LoggingLevel.ERROR, "HandleAsync()", $"❌ Error: {ex.Message}");
-            }
+            FearlessMatchDto response = new(request.Index, match);
+            await server.BroadcastAsync(MessageTypes.FearlessGameMatch, response);
         }
     }
 }
