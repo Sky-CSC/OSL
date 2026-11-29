@@ -1,0 +1,15 @@
+
+<div class="@Class">
+    <Txt Class="timer-title" Text="@Title" />
+    <Txt Class="timer-timer" Text="@Timer" />
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Label of the game time.</summary>
+    [Parameter] required public Text Title { get; set; }
+
+    /// <summary>Game time, with its style.</summary>
+    [Parameter] required public Text Timer { get; set; }
+}

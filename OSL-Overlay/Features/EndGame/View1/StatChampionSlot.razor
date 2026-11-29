@@ -1,0 +1,37 @@
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@inject EndGameDataService DataService
+
+<div class="@Class">
+    @for (int i = 0; i < Players.Count; i++)
+    {
+        EndGamePlayerData player = Players[i];
+        EndGamePlayerStyle playerStyle = i < PlayerStyles.Count ? PlayerStyles[i] : new();
+        <div class="player">
+            <Image Class="player-image" Img="@(new OSL_Overlay.Shared.Models.Image(DataService.GetChampionTile(player.ChampionId), string.Empty, playerStyle.Image.Border))" />
+            <div class="player-data">
+                <Txt Class="player-name" Text="@playerStyle.Name.WithWords(player.Name)" />
+                <Txt Class="player-stat" Text="@StatFormat.Format(playerStyle.Stat.WithWords(player.Stat))" />
+                <div class="player-bar" style="background:@playerStyle.Bar.Background; @playerStyle.Bar.Border; width:@EndGameBarCalculator.Width(player.Stat, _max);"></div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Players of the team.</summary>
+    [Parameter, EditorRequired] public List<EndGamePlayerData> Players { get; set; } = default!;
+
+    /// <summary>Style of each player of the team.</summary>
+    [Parameter, EditorRequired] public List<EndGamePlayerStyle> PlayerStyles { get; set; } = default!;
+
+    /// <summary>Players of the other team (the longest bar is the one of the best player of the two teams).</summary>
+    [Parameter, EditorRequired] public List<EndGamePlayerData> ForMax { get; set; } = default!;
+
+    /// <summary>Best value of the two teams: the bar of this value is the longest.</summary>
+    private double _max;
+
+    protected override void OnParametersSet() => _max = EndGameBarCalculator.Max(Players, ForMax);
+}

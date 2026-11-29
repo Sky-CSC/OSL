@@ -1,0 +1,37 @@
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@inject EndGameDataService DataService
+
+<div class="@Class" style="background:@BanStyle.Background; @BanStyle.Border;">
+    <div class="blue-team">
+        @for (int i = 0; i < BlueBans.Count; i++)
+        {
+            <Image Class="blue-team-image" Img="@BanImage(BlueBans[i], BanStyle.BlueTeam, i)" />
+        }
+    </div>
+    <Txt Class="title" Text="@BanStyle.Title.Label()" />
+    <div class="red-team">
+        @for (int i = 0; i < RedBans.Count; i++)
+        {
+            <Image Class="red-team-image" Img="@BanImage(RedBans[i], BanStyle.RedTeam, i)" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Champions banned by the blue team.</summary>
+    [Parameter, EditorRequired] public List<int> BlueBans { get; set; } = default!;
+
+    /// <summary>Champions banned by the red team.</summary>
+    [Parameter, EditorRequired] public List<int> RedBans { get; set; } = default!;
+
+    [Parameter, EditorRequired] public EndGameBansStyle BanStyle { get; set; } = default!;
+
+    private OSL_Overlay.Shared.Models.Image BanImage(int championId, List<EndGameBanStyle> styles, int index)
+    {
+        string border = index < styles.Count ? styles[index].Border : string.Empty;
+        return new(DataService.GetChampionSquare(championId), string.Empty, border);
+    }
+}

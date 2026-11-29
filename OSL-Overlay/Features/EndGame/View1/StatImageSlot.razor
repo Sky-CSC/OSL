@@ -1,0 +1,29 @@
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+
+<div class="@Class" style="background:@StatStyle.Background; @StatStyle.Border">
+    <div class="blue-team">
+        @for (int i = 0; i < Count.Blue; i++)
+        {
+            <Image Class="blue-team-image" Img="@Icon" />
+        }
+    </div>
+    <Txt Class="title" Text="@StatStyle.Title.Label()" />
+    <div class="red-team">
+        @for (int i = 0; i < Count.Red; i++)
+        {
+            <Image Class="red-team-image" Img="@Icon" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Number of monsters killed by each team.</summary>
+    [Parameter, EditorRequired] public EndGameCountData Count { get; set; } = default!;
+
+    [Parameter, EditorRequired] public EndGameStatImageStyle StatStyle { get; set; } = default!;
+
+    private OSL_Overlay.Shared.Models.Image Icon => new(StatStyle.Image.Path);
+}

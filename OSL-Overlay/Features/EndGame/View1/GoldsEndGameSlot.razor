@@ -1,0 +1,263 @@
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@using System.Globalization
+
+@* ---------------- Display Golds graphic ---------------- *@
+<div class="@Class" style="@BoxStyle">
+    <div class="golds">
+        <div style="width:@WidthPx; height:@HeightPx;">
+            @((MarkupString)SvgContent)
+        </div>
+    </div>
+    <div class="events">
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Events of the game (the gold differences are drawn).</summary>
+    [Parameter, EditorRequired] public List<EndGameEventData> Events { get; set; } = default!;
+
+    /// <summary>Duration of the game, as mm:ss.</summary>
+    [Parameter, EditorRequired] public string Time { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public EndGameGoldsStyle GoldsStyle { get; set; } = default!;
+
+    // ---------------- Options (the default values draw the chart of the view 1) ----------------
+
+    /// <summary>Width of the chart, in pixels.</summary>
+    [Parameter] public int Width { get; set; } = 1900;
+
+    /// <summary>Height of the chart, in pixels.</summary>
+    [Parameter] public int Height { get; set; } = 500;
+
+    /// <summary>Minutes between two vertical lines of the chart.</summary>
+    [Parameter] public int IntervalMinutes { get; set; } = 5;
+
+    /// <summary>Width added to the svg, on top of <see cref="Width"/>, in pixels.</summary>
+    [Parameter] public int ExtraWidth { get; set; } = 100;
+
+    /// <summary>
+    /// Space on the left of the chart for the numbers of the vertical axis, in pixels.
+    /// Without <see cref="ExtraWidth"/> (which shifts the chart to the right) the numbers need more than the default.
+    /// </summary>
+    [Parameter] public int LeftMargin { get; set; } = 60;
+
+    /// <summary>
+    /// Fill the area between the curve and the zero line, and color the curve and the area
+    /// with the color of the team that is ahead (blue above the zero line, red under it).
+    /// When false, the curve has one color (the gold curve color of the style).
+    /// </summary>
+    [Parameter] public bool ShowArea { get; set; } = false;
+
+    /// <summary>Draw a point on each gold difference.</summary>
+    [Parameter] public bool ShowPoints { get; set; } = true;
+
+    /// <summary>
+    /// Place the vertical lines at their real minute of the game. When false, the lines are spread evenly
+    /// over the chart (they are exact only when the duration of the game is a multiple of the interval).
+    /// </summary>
+    [Parameter] public bool ExactTimeScale { get; set; } = false;
+
+    /// <summary>Apply the background and the border of the style on the element of the chart.</summary>
+    [Parameter] public bool ShowBox { get; set; } = true;
+
+    private string BoxStyle => ShowBox ? $"background:{GoldsStyle.Background}; {GoldsStyle.Border}" : string.Empty;
+    private string WidthPx => $"{Width}px";
+    private string HeightPx => $"{Height}px";
+
+    private int TotalMinutes = 31;
+    private double TotalMinutesExact = 31;
+
+    private string SvgContent = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        LoadEndGameGoldsData();
+        SvgContent = GenerateSvg(Values, Width, Height);
+    }
+
+    private void LoadEndGameGoldsData()
+    {
+        string[] parts = Time.Split(':');
+
+        if (parts.Length == 2 && int.TryParse(parts[0], out int minutes) && int.TryParse(parts[1], out int seconds))
+        {
+            TotalMinutes = minutes + seconds / 60;
+            TotalMinutesExact = minutes + seconds / 60.0;
+        }
+
+        Values = Events
+                .Where(e => e.Type == "Gold")
+                .OrderBy(e => e.Timestamp)
+                .Select(e => e.Value)
+                .ToList();
+    }
+
+    private List<int> Values = [];
+
+
+    string GetColorPoint(double v)
+    {
+        if (v == 0) return GoldsStyle.CommonGoldsColor;
+        return v > 0 ? GoldsStyle.BlueGoldsColor : GoldsStyle.RedGoldsColor;
+    }
+
+    string GetColorText(double v)
+    {
+        if (v == 0) return GoldsStyle.CommonText.Color;
+        return v > 0 ? GoldsStyle.BlueText.Color : GoldsStyle.RedText.Color;
+    }
+
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private string GenerateSvg(List<int> values, int width, int height)
+    {
+        if (values == null || values.Count == 0)
+            return "<svg></svg>";
+
+        var doubleValues = values.Select(v => (double)v).ToList();
+
+        double min = doubleValues.Min();
+        double max = doubleValues.Max();
+        double range = max - min;
+        if (range == 0) range = 1;
+
+        double padding = 60;
+        double left = LeftMargin;
+        double graphWidth = width - left - padding;
+        double graphHeight = height - 2 * padding;
+
+        static string FormatGold(double value)
+        {
+            double abs = Math.Abs(value);
+            if (abs < 1000)
+                return $"{abs:0}";
+            double kValue = abs / 1000.0;
+            return $"{kValue:0.#}K";
+        }
+
+        var points = doubleValues.Select((v, i) =>
+        {
+            double x = left + (doubleValues.Count == 1 ? 0 : i / (double)(doubleValues.Count - 1)) * graphWidth;
+            double y = padding + graphHeight - ((v - min) / range) * graphHeight;
+            return (x, y, v);
+        }).ToList();
+
+        string pathData = "M " + string.Join(" L ", points.Select(p =>
+            $"{p.x.ToString("0.##", CultureInfo.InvariantCulture)} {p.y.ToString("0.##", CultureInfo.InvariantCulture)}"));
+
+        // ---------------- Vertical lines ----------------
+        var xLabels = new List<(double x, string label, double minutes)>();
+        if (ExactTimeScale)
+        {
+            double interval = Math.Max(1, IntervalMinutes);
+            double totalMinutes = Math.Max(TotalMinutesExact, 1);
+            for (double m = 0; m <= totalMinutes; m += interval)
+            {
+                xLabels.Add((left + m / totalMinutes * graphWidth, m.ToString("0"), m));
+            }
+        }
+        else
+        {
+            int totalSteps = Math.Max(1, TotalMinutes / Math.Max(1, IntervalMinutes));
+            double stepWidth = graphWidth / totalSteps;
+            xLabels = Enumerable.Range(0, totalSteps + 1)
+                .Select(i =>
+                {
+                    double minutes = i * IntervalMinutes;
+                    string label = minutes == 0 ? "0" : minutes.ToString("0");
+                    double x = left + i * stepWidth;
+                    return (x, label, minutes);
+                })
+                .ToList();
+        }
+
+        var yLabels = new List<(double value, double y)> { (max, padding) };
+
+        if (min <= 0 && max >= 0)
+        {
+            double zeroY = padding + graphHeight - ((0 - min) / range) * graphHeight;
+            yLabels.Add((0, zeroY));
+        }
+
+        yLabels.Add((min, padding + graphHeight));
+
+        string yLinesSvg = string.Join("\n",
+            yLabels.Select(l =>
+            {
+                string strokeWidth = l.value == 0 ? "4" : "2";
+                string labelColor = GetColorText(l.value);
+                return
+                    $"<path d='M {left - 20} {l.y.ToString("0.##", CultureInfo.InvariantCulture)} L {width - padding} {l.y.ToString("0.##", CultureInfo.InvariantCulture)}' " +
+                    $"stroke='{GoldsStyle.BackgroundChartColor}' stroke-width='{strokeWidth}' />" +
+                    $"<text x='{(left - 35).ToString("0.##", CultureInfo.InvariantCulture)}' y='{(l.y + 5).ToString("0.##", CultureInfo.InvariantCulture)}' " +
+                    $"fill='{labelColor}' font-size='35px' font-family='{GoldsStyle.CommonText.Font}' text-anchor='end'>{FormatGold(l.value)}</text>";
+            }));
+
+        string verticalLinesSvg = string.Join("\n",
+            xLabels.Where(l => l.minutes != -1).Select(l =>
+                $"<path d='M {l.x.ToString("0.##", CultureInfo.InvariantCulture)} {padding} L {l.x.ToString("0.##", CultureInfo.InvariantCulture)} {height - padding}' " +
+                $"stroke='white' stroke-width='2' stroke-dasharray='3,3' />"));
+
+        string pointsSvg = ShowPoints
+            ? string.Join("\n",
+                points.Select(p =>
+                    $"<circle cx='{p.x.ToString("0.##", CultureInfo.InvariantCulture)}' cy='{p.y.ToString("0.##", CultureInfo.InvariantCulture)}' r='4.5' " +
+                    $"fill='{GetColorPoint(p.v)}' stroke='{GetColorPoint(p.v)}' stroke-width='10' />"))
+            : string.Empty;
+
+        string xLabelsSvg = string.Join("\n",
+            xLabels.Select(l =>
+                $"<text x='{l.x.ToString("0.##", CultureInfo.InvariantCulture)}' y='{(height - 10).ToString(CultureInfo.InvariantCulture)}' " +
+                $"fill='white' font-size='30px' font-family='{GoldsStyle.CommonText.Font}' text-anchor='middle'>{l.label}</text>"));
+
+        // ---------------- Curve (and area) ----------------
+        string curveSvg = ShowArea
+            ? BuildAreaSvg(points, pathData, min, range, padding, graphHeight, width, height)
+            : $"<path d='{pathData}' fill='none' stroke='{GoldsStyle.GoldLinkColor}' stroke-width='6' />";
+
+        string svg = $@"
+        <svg width='{width + ExtraWidth}px' height='{height}px' viewBox='0 0 {width} {height}' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='100%' height='100%' fill='transparent' />
+          <!-- Lignes verticales X -->
+          {verticalLinesSvg}
+          <!-- Lignes horizontales Y -->
+          {yLinesSvg}
+          <!-- Courbe -->
+          {curveSvg}
+          <!-- Points -->
+          {pointsSvg}
+          <!-- Labels X -->
+          {xLabelsSvg}
+        </svg>";
+
+        return svg;
+    }
+
+    /// <summary>
+    /// Area between the curve and the zero line, and the curve: blue above the zero line, red under it.
+    /// </summary>
+    private string BuildAreaSvg(List<(double x, double y, double v)> points, string pathData, double min, double range,
+                                double padding, double graphHeight, int width, int height)
+    {
+        // The zero line, kept inside the chart (all the values can be above or under zero)
+        double zeroY = padding + graphHeight - ((0 - min) / range) * graphHeight;
+        zeroY = Math.Clamp(zeroY, padding, padding + graphHeight);
+
+        string areaPoints = $"{F(points[0].x)},{F(zeroY)} "
+                          + string.Join(" ", points.Select(p => $"{F(p.x)},{F(p.y)}"))
+                          + $" {F(points[^1].x)},{F(zeroY)}";
+
+        return
+            $"<defs>" +
+            $"<clipPath id='gold-clip-blue'><rect x='0' y='0' width='{width}' height='{F(zeroY)}' /></clipPath>" +
+            $"<clipPath id='gold-clip-red'><rect x='0' y='{F(zeroY)}' width='{width}' height='{F(height - zeroY)}' /></clipPath>" +
+            $"</defs>" +
+            $"<polygon points='{areaPoints}' fill='{GoldsStyle.BlueGoldsColor}' fill-opacity='0.5' clip-path='url(#gold-clip-blue)' />" +
+            $"<polygon points='{areaPoints}' fill='{GoldsStyle.RedGoldsColor}' fill-opacity='0.5' clip-path='url(#gold-clip-red)' />" +
+            $"<path d='{pathData}' fill='none' stroke='{GoldsStyle.BlueGoldsColor}' stroke-width='6' clip-path='url(#gold-clip-blue)' />" +
+            $"<path d='{pathData}' fill='none' stroke='{GoldsStyle.RedGoldsColor}' stroke-width='6' clip-path='url(#gold-clip-red)' />";
+    }
+}

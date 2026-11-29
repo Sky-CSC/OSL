@@ -1,0 +1,43 @@
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+
+<div class="@Class" style="background:@DrakeStyle.Background; @DrakeStyle.Border;">
+    <div class="blue-team">
+        @foreach (var evnt in Events)
+        {
+            if (evnt.TeamId == 100 && DragonImages.ContainsKey(evnt.Type))
+            {
+                <Image Class="blue-team-image" Img="@DragonImages[evnt.Type]" />
+            }
+        }
+    </div>
+    <Txt Class="title" Text="@DrakeStyle.Title.Label()" />
+    <div class="red-team">
+        @foreach (var evnt in Events)
+        {
+            if (evnt.TeamId == 200 && DragonImages.ContainsKey(evnt.Type))
+            {
+                <Image Class="blue-team-image" Img="@DragonImages[evnt.Type]" />
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    /// <summary>Events of the game (the dragons killed are drawn in this order).</summary>
+    [Parameter, EditorRequired] public List<EndGameEventData> Events { get; set; } = default!;
+
+    [Parameter, EditorRequired] public EndGameDrakeStyle DrakeStyle { get; set; } = default!;
+
+    private Dictionary<string, OSL_Overlay.Shared.Models.Image> DragonImages => new()
+    {
+        ["AIR_DRAGON"] = new(DrakeStyle.Air.Image.Path),
+        ["CHEMTECH_DRAGON"] = new(DrakeStyle.Chemtech.Image.Path),
+        ["EARTH_DRAGON"] = new(DrakeStyle.Earth.Image.Path),
+        ["FIRE_DRAGON"] = new(DrakeStyle.Fire.Image.Path),
+        ["HEXTECH_DRAGON"] = new(DrakeStyle.Hextech.Image.Path),
+        ["WATER_DRAGON"] = new(DrakeStyle.Water.Image.Path)
+    };
+}

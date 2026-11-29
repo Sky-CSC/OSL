@@ -1,0 +1,111 @@
+@page "/endgame/view1"
+@using OSL_Overlay.Features.Bo.Data
+@using OSL_Overlay.Features.EndGame.Data
+@using OSL_Overlay.Features.EndGame.Style
+@using OSL_Overlay.Features.Phase.Data
+@using OSL_Overlay.Features.Team.Data
+@layout OSL_Overlay.Components.Layout.EmptyLayout
+@inherits OverlayView
+@inject EndGameDataService DataService
+@inject TeamDataService TeamService
+@inject BoDataService BoService
+@inject PhaseDataService PhaseService
+@inject StyleStore<EndGameView1Style> ViewStyle
+
+<PageTitle>OSL-Overlay - EndGame - View1</PageTitle>
+
+<link rel="stylesheet" href="@Assets["css/endgame/View1.css"]" />
+
+@{
+    // Data and style are read once per render: the data is a snapshot
+    EndGameData data = DataService.Data;
+    EndGameView1Style style = ViewStyle.Current;
+    EndGameHeadbandStyle headband = style.TimerTeamsHeadband;
+    TeamData blue = TeamService.Blue;
+    TeamData red = TeamService.Red;
+    BoData blueBo = BoService.Blue;
+    BoData redBo = BoService.Red;
+    PhaseData phase = PhaseService.Data;
+}
+
+<div class="end-game" style="background:@style.Background; @style.Border;">
+    <div class="headband-timer" style="background:@headband.Background; @headband.Border;">
+        @* ---------------- Blue Team Info ---------------- *@
+        <TeamSlot Class="@headband.BlueTeam.Side"
+                  ShowLogo="@headband.BlueTeam.ShowLogo" Logo="@blue.Logo"
+                  ShowName="@headband.BlueTeam.ShowName" Name="@headband.BlueTeam.Name.WithWords(blue.Name)"
+                  ShowTag="@headband.BlueTeam.ShowTag" Tag="@headband.BlueTeam.Tag.WithWords(blue.Tag)"
+                  ShowBo="@headband.BlueTeam.BoGraphic.Show" BoGames="@blueBo.Games" BoWins="@blueBo.Wins"
+                  WinBackground="@headband.BlueTeam.BoGraphic.Win.Background" WinBorder="@headband.BlueTeam.BoGraphic.Win.Border"
+                  UndefBackground="@headband.BlueTeam.BoGraphic.Undef.Background" UndefBorder="@headband.BlueTeam.BoGraphic.Undef.Border" />
+        @if (data.Blue.Win)
+        {
+            @* ---------------- Win text ---------------- *@
+            <Txt Class="headband win" Text="@headband.WinText.LabelWithBorder()" />
+        }
+        else {
+             @* ---------------- Loss text ---------------- *@
+            <Txt Class="headband win" Text="@headband.LossText.LabelWithBorder()" />
+        }
+        
+
+        @* ---------------- Game time ---------------- *@
+        <GameTime Class="timer-text"
+                  Title="@headband.Title.Label()"
+                  Timer="@headband.Timer.WithWords(data.Timer)" />
+
+       @if (data.Red.Win)
+        {
+            @* ---------------- Win text ---------------- *@
+            <Txt Class="headband win" Text="@headband.WinText.LabelWithBorder()" />
+        }
+        else {
+             @* ---------------- Loss text ---------------- *@
+            <Txt Class="headband win" Text="@headband.LossText.LabelWithBorder()" />
+        }
+
+        @* ---------------- Red Team Info ---------------- *@
+        <TeamSlot Class="@headband.RedTeam.Side"
+                  ShowLogo="@headband.RedTeam.ShowLogo" Logo="@red.Logo"
+                  ShowName="@headband.RedTeam.ShowName" Name="@headband.RedTeam.Name.WithWords(red.Name)"
+                  ShowTag="@headband.RedTeam.ShowTag" Tag="@headband.RedTeam.Tag.WithWords(red.Tag)"
+                  ShowBo="@headband.RedTeam.BoGraphic.Show" BoGames="@redBo.Games" BoWins="@redBo.Wins"
+                  WinBackground="@headband.RedTeam.BoGraphic.Win.Background" WinBorder="@headband.RedTeam.BoGraphic.Win.Border"
+                  UndefBackground="@headband.RedTeam.BoGraphic.Undef.Background" UndefBorder="@headband.RedTeam.BoGraphic.Undef.Border" />
+    </div>
+    <div class="game-info" style="background:@style.StatsBackground; @style.StatsBorder">
+        <div class="game-stats">
+            <Txt Class="game-stats-title" Text="@style.GameStats.Title.Label()" />
+            <StatTextSlot Class="stat-text-slot kda" Stat="@data.Kda" StatStyle="@style.GameStats.Kda" />
+            <StatTextSlot Class="stat-text-slot golds" Stat="@data.Golds" StatStyle="@style.GameStats.Golds" />
+            <StatTextSlot Class="stat-text-slot towers" Stat="@data.Towers" StatStyle="@style.GameStats.Towers" />
+            <StatImageSlot Class="stat-image-slot voidgrubs" Count="@data.VoidGrubs" StatStyle="@style.GameStats.VoidGrubs" />
+            <StatImageSlot Class="stat-image-slot herald" Count="@data.Herald" StatStyle="@style.GameStats.Herald" />
+            <StatDragonSlot Class="stat-image-slot dragons" DrakeStyle="@style.GameStats.Drakes" Events="@data.Events" />
+            <StatImageSlot Class="stat-image-slot elders" Count="@data.Elders" StatStyle="@style.GameStats.Elders" />
+            <StatImageSlot Class="stat-image-slot barons" Count="@data.Barons" StatStyle="@style.GameStats.Barons" />
+            <BanEndGameSlot Class="stat-image-slot bans" BlueBans="@data.BlueBans" RedBans="@data.RedBans" BanStyle="@style.Bans" />
+        </div>
+        <div class="game-champion-stats" style="background:@style.ChampionStats.Background; @style.ChampionStats.Border;">
+            <Txt Class="champion-stat-title" Text="@style.ChampionStats.Title.WithWords(data.StatisticTitle)" />
+            <div class="game-champion-stats-content">
+                <StatChampionSlot Class="champion-stat blue-team" Players="@data.BluePlayers" PlayerStyles="@style.ChampionStats.BlueTeam" ForMax="@data.RedPlayers" />
+                <StatChampionSlot Class="champion-stat red-team" Players="@data.RedPlayers" PlayerStyles="@style.ChampionStats.RedTeam" ForMax="@data.BluePlayers" />
+            </div>
+        </div>
+        <div class="game-golds">
+            <Txt Class="game-golds-title" Text="@style.Golds.Title.Label()" />
+            <GoldsEndGameSlot Class="game-golds-info" GoldsStyle="@style.Golds" Events="@data.Events" Time="@data.Timer" />
+        </div>
+    </div>
+    <div class="game-event-info" style="background:@style.EventInfo.Background; @style.EventInfo.Border">
+        <Txt Class="game-event-info-event" Text="@style.EventInfo.Event.WithWords(phase.Event)" />
+        <Txt Class="game-event-info-phase" Text="@style.EventInfo.Phase.WithWords(phase.Phase)" />
+        <Txt Class="game-event-info-date" Text="@style.EventInfo.Date.WithWords(phase.Date)" />
+    </div>
+</div>
+
+
+@code {
+    protected override IEnumerable<IChangeNotifier> Sources => [DataService, ViewStyle, TeamService, BoService, PhaseService];
+}

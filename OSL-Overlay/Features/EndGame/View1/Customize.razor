@@ -1,0 +1,416 @@
+@page "/endgame/view1/customize"
+@using OSL_Overlay.Features.EndGame.Style
+@inherits OverlayView
+@inject StyleStore<EndGameView1Style> ViewStyle
+
+<link rel="stylesheet" href="@Assets["css/endgame/View1.css"]" />
+
+@* ---------------- End game View1 management ---------------- *@
+<PageTitle>OSL-Overlay - EndGame - View1 - Customize</PageTitle>
+
+<PageHeader Title="End Game management" Subtitle="Customize the style of the overlay. Choose a file, change the settings, then save." />
+
+@* ---------------- Choose file style to use ---------------- *@
+<div class="mb-4">
+    <StyleManager RelativePath="styles/endgame/view1"
+                  CurrentFile="@ViewStyle.CurrentFile"
+                  OnSave="HandleSave"
+                  OnFileSelected="HandleFileSelected" />
+</div>
+
+<CustomizeWorkspace PreviewUrl="endgame/view1" PreviewWidth="3840" PreviewHeight="2160">
+    <CustomizeGroup Title="General" Caption="Background and border of the whole overlay and of the area under the headband." Icon="@Icons.Material.Filled.Palette" Keywords="overlay background border stats area">
+        <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Overlay background"
+                                  Type="background"
+                                  Value="@CurrentStyle.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Background = val, v)" />
+                <StyleFieldEditor Label="Overlay border"
+                                  Type="border"
+                                  Value="@CurrentStyle.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Border = val, v)" />
+                <StyleFieldEditor Label="Stats area background"
+                                  Type="background"
+                                  Value="@CurrentStyle.StatsBackground"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.StatsBackground = val, v)" />
+                <StyleFieldEditor Label="Stats area border"
+                                  Type="border"
+                                  Value="@CurrentStyle.StatsBorder"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.StatsBorder = val, v)" />
+            </FieldGrid>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Headband" Caption="Top of the overlay: teams, victory or defeat text and game time." Icon="@Icons.Material.Filled.Groups" Keywords="title timer win loss team logo name tag bo games won">
+        <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Headband background"
+                                  Type="background"
+                                  Value="@CurrentStyle.TimerTeamsHeadband.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.TimerTeamsHeadband.Background = val, v)" />
+                <StyleFieldEditor Label="Headband border"
+                                  Type="border"
+                                  Value="@CurrentStyle.TimerTeamsHeadband.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.TimerTeamsHeadband.Border = val, v)" />
+            </FieldGrid>
+
+            <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">Texts</MudText>
+            <FieldGrid>
+                <TextStyleFields Text="@CurrentStyle.TimerTeamsHeadband.Title" Label="Title" EditContent="true" Changed="RefreshUI" />
+                <TextStyleFields Text="@CurrentStyle.TimerTeamsHeadband.Timer" Label="Game time" Changed="RefreshUI" />
+                <TextStyleFields Text="@CurrentStyle.TimerTeamsHeadband.WinText" Label="Win" EditContent="true" EditBorder="true" Changed="RefreshUI" />
+                <TextStyleFields Text="@CurrentStyle.TimerTeamsHeadband.LossText" Label="Loss" EditContent="true" EditBorder="true" Changed="RefreshUI" />
+            </FieldGrid>
+
+            <MudText Typo="Typo.subtitle2" Class="mt-4 mb-2">Teams</MudText>
+            <SideTabs Context="side">
+                @{
+                    var team = side == 0 ? CurrentStyle.TimerTeamsHeadband.BlueTeam : CurrentStyle.TimerTeamsHeadband.RedTeam;
+                    string accent = TeamColors.Of(side);
+                }
+                <FieldGrid MinWidth="200">
+                    <StyleFieldEditor Label="Show logo ?"
+                                      Type="checkbox"
+                                      Value="@team.ShowLogo.ToString()"
+                                      ValueChanged="v => OnStyleChanged(val => team.ShowLogo = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Show name ?"
+                                      Type="checkbox"
+                                      Value="@team.ShowName.ToString()"
+                                      ValueChanged="v => OnStyleChanged(val => team.ShowName = val, v)"
+                                      BorderColor="@accent" />
+                    <StyleFieldEditor Label="Show tag ?"
+                                      Type="checkbox"
+                                      Value="@team.ShowTag.ToString()"
+                                      ValueChanged="v => OnStyleChanged(val => team.ShowTag = val, v)"
+                                      BorderColor="@accent" />
+                </FieldGrid>
+                <FieldGrid>
+                    <TextStyleFields Text="@team.Name" Label="Name" Accent="@accent" Changed="RefreshUI" />
+                    <TextStyleFields Text="@team.Tag" Label="Tag" Accent="@accent" Changed="RefreshUI" />
+                </FieldGrid>
+
+                <MudText Typo="Typo.subtitle2" Class="mt-3 mb-1">Games won</MudText>
+                <FieldGrid MinWidth="200">
+                    <StyleFieldEditor Label="Show games won ?"
+                                      Type="checkbox"
+                                      Value="@team.BoGraphic.Show.ToString()"
+                                      ValueChanged="v => OnStyleChanged(val => team.BoGraphic.Show = val, v)"
+                                      BorderColor="@accent" />
+                </FieldGrid>
+                <FieldGrid>
+                    <TextStyleFields Text="@team.BoGraphic.Win" Label="Won" EditBackground="true" EditBorder="true" Accent="@accent" Changed="RefreshUI" />
+                    <TextStyleFields Text="@team.BoGraphic.Undef" Label="Not played" EditBackground="true" EditBorder="true" Accent="@accent" Changed="RefreshUI" />
+                </FieldGrid>
+            </SideTabs>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Game stats" Caption="Box and title of the statistics, then kills, golds and towers." Icon="@Icons.Material.Filled.Info" Keywords="kda golds towers stat">
+        <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Stats background"
+                                  Type="background"
+                                  Value="@CurrentStyle.GameStats.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.GameStats.Background = val, v)" />
+                <StyleFieldEditor Label="Stats border"
+                                  Type="border"
+                                  Value="@CurrentStyle.GameStats.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.GameStats.Border = val, v)" />
+            </FieldGrid>
+            <FieldGrid Class="mt-2">
+                <TextStyleFields Text="@CurrentStyle.GameStats.Title" Label="Stats title" EditContent="true" Changed="RefreshUI" />
+            </FieldGrid>
+
+            @foreach (var item in TextStats)
+            {
+                var stat = item.Stat;
+                <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">@item.Label</MudText>
+                <FieldGrid>
+                    <StyleFieldEditor Label="Background"
+                                      Type="background"
+                                      Value="@stat.Background"
+                                      ValueChanged="v => OnStyleChanged(val => stat.Background = val, v)" />
+                    <StyleFieldEditor Label="Border"
+                                      Type="border"
+                                      Value="@stat.Border"
+                                      ValueChanged="v => OnStyleChanged(val => stat.Border = val, v)" />
+                    <TextStyleFields Text="@stat.Title" Label="Title" EditContent="true" Changed="RefreshUI" />
+                    <TextStyleFields Text="@stat.BlueTeam" Label="Blue value" Accent="@TeamColors.Blue" Changed="RefreshUI" />
+                    <TextStyleFields Text="@stat.RedTeam" Label="Red value" Accent="@TeamColors.Red" Changed="RefreshUI" />
+                </FieldGrid>
+            }
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Monsters" Caption="Void grubs, rift herald, elder dragons, barons and each kind of dragon." Icon="@Icons.Material.Filled.Bolt" Keywords="void grub herald dragon drake elder baron icon">
+        @foreach (var item in ImageStats)
+            {
+                var stat = item.Stat;
+                var folder = item.Folder;
+                <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">@item.Label</MudText>
+                <FieldGrid>
+                    <StyleFieldEditor Label="Background"
+                                      Type="background"
+                                      Value="@stat.Background"
+                                      ValueChanged="v => OnStyleChanged(val => stat.Background = val, v)" />
+                    <StyleFieldEditor Label="Border"
+                                      Type="border"
+                                      Value="@stat.Border"
+                                      ValueChanged="v => OnStyleChanged(val => stat.Border = val, v)" />
+                    <TextStyleFields Text="@stat.Title" Label="Title" EditContent="true" Changed="RefreshUI" />
+                    <StyleFieldEditor Label="Icon"
+                                      Type="image"
+                                      DirectoryPath="@folder"
+                                      Value="@stat.Image.Path"
+                                      ValueChanged="v => OnStyleChanged(val => stat.Image.Path = val, v)" />
+                </FieldGrid>
+            }
+
+            <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">Dragons</MudText>
+            <FieldGrid>
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@CurrentStyle.GameStats.Drakes.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.GameStats.Drakes.Background = val, v)" />
+                <StyleFieldEditor Label="Border"
+                                  Type="border"
+                                  Value="@CurrentStyle.GameStats.Drakes.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.GameStats.Drakes.Border = val, v)" />
+                <TextStyleFields Text="@CurrentStyle.GameStats.Drakes.Title" Label="Title" EditContent="true" Changed="RefreshUI" />
+                @foreach (var item in DrakeIcons)
+                {
+                    var drake = item.Stat;
+                    var folder = item.Folder;
+                    <StyleFieldEditor Label="@($"{item.Label} icon")"
+                                      Type="image"
+                                      DirectoryPath="@folder"
+                                      Value="@drake.Image.Path"
+                                      ValueChanged="v => OnStyleChanged(val => drake.Image.Path = val, v)" />
+                }
+            </FieldGrid>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Champion stats" Caption="Damage bars of the players: box, title, then each player." Icon="@Icons.Material.Filled.Person" Keywords="damage bar player champion">
+        <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@CurrentStyle.ChampionStats.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.ChampionStats.Background = val, v)" />
+                <StyleFieldEditor Label="Border"
+                                  Type="border"
+                                  Value="@CurrentStyle.ChampionStats.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.ChampionStats.Border = val, v)" />
+            </FieldGrid>
+            <FieldGrid Class="mt-2">
+                <TextStyleFields Text="@CurrentStyle.ChampionStats.Title" Label="Title" Changed="RefreshUI" />
+            </FieldGrid>
+
+            <div class="mt-3">
+                <SideTabs Context="side">
+                    @{
+                        var players = side == 0 ? CurrentStyle.ChampionStats.BlueTeam : CurrentStyle.ChampionStats.RedTeam;
+                        string accent = TeamColors.Of(side);
+                    }
+                    @for (int i = 0; i < players.Count; i++)
+                    {
+                        var player = players[i];
+                        <MudText Typo="Typo.subtitle2" Class="@(i == 0 ? "mb-1" : "mt-3 mb-1")">Player @(i + 1)</MudText>
+                        <FieldGrid>
+                            <StyleFieldEditor Label="Champion border"
+                                              Type="border"
+                                              Value="@player.Image.Border"
+                                              ValueChanged="v => OnStyleChanged(val => player.Image.Border = val, v)"
+                                              BorderColor="@accent" />
+                            <TextStyleFields Text="@player.Name" Label="Name" Accent="@accent" Changed="RefreshUI" />
+                            <TextStyleFields Text="@player.Stat" Label="Value" Accent="@accent" Changed="RefreshUI" />
+                            <StyleFieldEditor Label="Bar background"
+                                              Type="background"
+                                              Value="@player.Bar.Background"
+                                              ValueChanged="v => OnStyleChanged(val => player.Bar.Background = val, v)"
+                                              BorderColor="@accent" />
+                            <StyleFieldEditor Label="Bar border"
+                                              Type="border"
+                                              Value="@player.Bar.Border"
+                                              ValueChanged="v => OnStyleChanged(val => player.Bar.Border = val, v)"
+                                              BorderColor="@accent" />
+                        </FieldGrid>
+                    }
+                </SideTabs>
+            </div>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Bans" Caption="Box, title and border of each banned champion." Icon="@Icons.Material.Filled.Block" Keywords="ban border">
+        <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@CurrentStyle.Bans.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Bans.Background = val, v)" />
+                <StyleFieldEditor Label="Border"
+                                  Type="border"
+                                  Value="@CurrentStyle.Bans.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Bans.Border = val, v)" />
+            </FieldGrid>
+            <FieldGrid Class="mt-2">
+                <TextStyleFields Text="@CurrentStyle.Bans.Title" Label="Title" EditContent="true" Changed="RefreshUI" />
+            </FieldGrid>
+
+            <div class="mt-3">
+                <SideTabs Context="side">
+                    @{
+                        var bans = side == 0 ? CurrentStyle.Bans.BlueTeam : CurrentStyle.Bans.RedTeam;
+                        string accent = TeamColors.Of(side);
+                    }
+                    <FieldGrid MinWidth="200">
+                        @for (int i = 0; i < bans.Count; i++)
+                        {
+                            var ban = bans[i];
+                            <StyleFieldEditor Label="@($"Ban {i + 1} border")"
+                                              Type="border"
+                                              Value="@ban.Border"
+                                              ValueChanged="v => OnStyleChanged(val => ban.Border = val, v)"
+                                              BorderColor="@accent" />
+                        }
+                    </FieldGrid>
+                </SideTabs>
+            </div>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Golds" Caption="Gold difference chart: box, title, colors of the curve and of the numbers." Icon="@Icons.Material.Filled.EmojiEvents" Keywords="gold chart curve">
+        <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@CurrentStyle.Golds.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Golds.Background = val, v)" />
+                <StyleFieldEditor Label="Border"
+                                  Type="border"
+                                  Value="@CurrentStyle.Golds.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Golds.Border = val, v)" />
+            </FieldGrid>
+            <FieldGrid Class="mt-2">
+                <TextStyleFields Text="@CurrentStyle.Golds.Title" Label="Title" EditContent="true" Changed="RefreshUI" />
+            </FieldGrid>
+
+            <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">Chart</MudText>
+            <FieldGrid>
+                <StyleFieldEditor Label="Gold curve color"
+                                  Type="color"
+                                  Value="@CurrentStyle.Golds.GoldLinkColor"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Golds.GoldLinkColor = val, v)" />
+                <StyleFieldEditor Label="Grid color"
+                                  Type="color"
+                                  Value="@CurrentStyle.Golds.BackgroundChartColor"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Golds.BackgroundChartColor = val, v)" />
+            </FieldGrid>
+
+            <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">Who is ahead</MudText>
+            <FieldGrid>
+                <StyleFieldEditor Label="Blue ahead : area color"
+                                  Type="color"
+                                  Value="@CurrentStyle.Golds.BlueGoldsColor"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Golds.BlueGoldsColor = val, v)"
+                                  BorderColor="@TeamColors.Blue" />
+                <TextStyleFields Text="@CurrentStyle.Golds.BlueText" Label="Blue ahead : number" Accent="@TeamColors.Blue" Changed="RefreshUI" />
+                <StyleFieldEditor Label="Red ahead : area color"
+                                  Type="color"
+                                  Value="@CurrentStyle.Golds.RedGoldsColor"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Golds.RedGoldsColor = val, v)"
+                                  BorderColor="@TeamColors.Red" />
+                <TextStyleFields Text="@CurrentStyle.Golds.RedText" Label="Red ahead : number" Accent="@TeamColors.Red" Changed="RefreshUI" />
+                <StyleFieldEditor Label="Even : area color"
+                                  Type="color"
+                                  Value="@CurrentStyle.Golds.CommonGoldsColor"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.Golds.CommonGoldsColor = val, v)" />
+                <TextStyleFields Text="@CurrentStyle.Golds.CommonText" Label="Even : number" Changed="RefreshUI" />
+            </FieldGrid>
+    </CustomizeGroup>
+
+    <CustomizeGroup Title="Event info" Caption="Footer with the event, the phase and the date." Icon="@Icons.Material.Filled.TextFields" Keywords="event phase date footer">
+        <FieldGrid MinWidth="280">
+                <StyleFieldEditor Label="Background"
+                                  Type="background"
+                                  Value="@CurrentStyle.EventInfo.Background"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.EventInfo.Background = val, v)" />
+                <StyleFieldEditor Label="Border"
+                                  Type="border"
+                                  Value="@CurrentStyle.EventInfo.Border"
+                                  ValueChanged="v => OnStyleChanged(val => CurrentStyle.EventInfo.Border = val, v)" />
+            </FieldGrid>
+            <FieldGrid Class="mt-2">
+                <TextStyleFields Text="@CurrentStyle.EventInfo.Event" Label="Event" Changed="RefreshUI" />
+                <TextStyleFields Text="@CurrentStyle.EventInfo.Phase" Label="Phase" Changed="RefreshUI" />
+                <TextStyleFields Text="@CurrentStyle.EventInfo.Date" Label="Date" Changed="RefreshUI" />
+            </FieldGrid>
+    </CustomizeGroup>
+</CustomizeWorkspace>
+
+@code{
+    private EndGameView1Style CurrentStyle => ViewStyle.Current;
+
+    protected override IEnumerable<IChangeNotifier> Sources => [ViewStyle];
+
+    /// <summary>Statistics shown as two texts (blue value, red value).</summary>
+    private IEnumerable<(string Label, EndGameStatTextStyle Stat)> TextStats =>
+    [
+        ("KDA", CurrentStyle.GameStats.Kda),
+        ("Golds", CurrentStyle.GameStats.Golds),
+        ("Towers", CurrentStyle.GameStats.Towers)
+    ];
+
+    /// <summary>Statistics shown as a number of icons, with the folder that holds the icons to choose from.</summary>
+    private IEnumerable<(string Label, EndGameStatImageStyle Stat, string Folder)> ImageStats =>
+    [
+        ("Void grubs", CurrentStyle.GameStats.VoidGrubs, "assets/epicmonsters/voidgrub"),
+        ("Rift herald", CurrentStyle.GameStats.Herald, "assets/epicmonsters/herald"),
+        ("Elder dragons", CurrentStyle.GameStats.Elders, "assets/epicmonsters/dragons/elder"),
+        ("Barons", CurrentStyle.GameStats.Barons, "assets/epicmonsters/baron")
+    ];
+
+    /// <summary>Icon of each kind of dragon.</summary>
+    private IEnumerable<(string Label, EndGameStatImageStyle Stat, string Folder)> DrakeIcons =>
+    [
+        ("Air", CurrentStyle.GameStats.Drakes.Air, "assets/epicmonsters/dragons/cloud"),
+        ("Chemtech", CurrentStyle.GameStats.Drakes.Chemtech, "assets/epicmonsters/dragons/chemtech"),
+        ("Earth", CurrentStyle.GameStats.Drakes.Earth, "assets/epicmonsters/dragons/mountain"),
+        ("Fire", CurrentStyle.GameStats.Drakes.Fire, "assets/epicmonsters/dragons/infernal"),
+        ("Hextech", CurrentStyle.GameStats.Drakes.Hextech, "assets/epicmonsters/dragons/hextech"),
+        ("Water", CurrentStyle.GameStats.Drakes.Water, "assets/epicmonsters/dragons/ocean")
+    ];
+
+    /// <summary>When a setting changes, tell the style store so the overlay is refreshed</summary>
+    private void OnStyleChanged(Action<string> setter, string newValue)
+    {
+        setter(newValue);
+        RefreshUI();
+    }
+
+    private void OnStyleChanged(Action<bool> setter, string newValue)
+    {
+        setter(Convert.ToBoolean(newValue));
+        RefreshUI();
+    }
+
+    /// <summary>
+    /// The settings are changed directly in the style (TextStyleFields does it itself): the style store only has to tell the overlays.
+    /// </summary>
+    private void RefreshUI() => ViewStyle.Edit(_ => { });
+
+    /// <summary>
+    /// Save file
+    /// </summary>
+    /// <param name="filePath"></param>
+    /// <returns></returns>
+    private Task HandleSave(string filePath)
+    {
+        // Sauvegarde dans un NOUVEAU fichier
+        ViewStyle.Save(filePath);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Select file
+    /// </summary>
+    /// <param name="filePath"></param>
+    /// <returns></returns>
+    private Task HandleFileSelected(string filePath)
+    {
+        // Chargement du style existant
+        ViewStyle.Load(filePath);
+        return Task.CompletedTask;
+    }
+}
