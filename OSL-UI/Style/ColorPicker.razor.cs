@@ -11,9 +11,9 @@ namespace OSL_UI.Style
     public partial class ColorPicker
     {
         /// <summary>
-        /// Label
+        /// Text written before the swatch (nothing by default)
         /// </summary>
-        [Parameter] public string Label { get; set; } = "Color";
+        [Parameter] public string Label { get; set; } = string.Empty;
 
         /// <summary>
         /// Color
@@ -41,6 +41,9 @@ namespace OSL_UI.Style
         // Open or close color picker
         private bool _open = false;
 
+        // Changes when the code typed is refused, to put the previous code back in the field
+        private int _codeVersion;
+
         /// <summary>
         /// When color change
         /// </summary>
@@ -50,6 +53,24 @@ namespace OSL_UI.Style
         {
             if (ValueChanged.HasDelegate)
                 await ValueChanged.InvokeAsync(newColor);
+        }
+
+        /// <summary>
+        /// When a color code is typed (#RRGGBB or #RRGGBBAA). Anything else is ignored and the old code is shown again.
+        /// </summary>
+        private async Task OnCodeTyped(ChangeEventArgs e)
+        {
+            string text = (e.Value?.ToString() ?? string.Empty).Trim();
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(text, "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"))
+            {
+                // Not a color code: draw the field again so the previous code comes back
+                _codeVersion++;
+                return;
+            }
+
+            if (ValueChanged.HasDelegate)
+                await ValueChanged.InvokeAsync(new MudColor(text));
         }
 
         /// <summary>

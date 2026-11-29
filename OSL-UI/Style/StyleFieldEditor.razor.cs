@@ -5,6 +5,8 @@ using MudBlazor;
 using MudBlazor.Utilities;
 using System.Text.RegularExpressions;
 
+using OSL_UI.Images;
+
 namespace OSL_UI.Style
 {
     /// <summary>
@@ -26,9 +28,14 @@ namespace OSL_UI.Style
         [Parameter] public string DefaultImage { get; set; } = string.Empty;
         [Parameter] public string Placeholder { get; set; } = string.Empty;
 
+        [Inject] private ISnackbar Snackbar { get; set; } = default!;
+
+        [Inject] private IImageStore Images { get; set; } = default!;
+
         private readonly string[] AvailableFonts =
         [
             "BeaufortforLOL-Bold",
+            "Anton",
             "Arial",
             "Verdana",
             "Tahoma",
@@ -360,33 +367,6 @@ namespace OSL_UI.Style
             //await UpdateImageFromSelection(img);
         }
 
-        /// <summary>
-        /// Lorsqu'une image est sélectionnée
-        /// </summary>
-        private async Task OnImageFileSelected(InputFileChangeEventArgs e)
-        {
-            var file = e.File;
-            if (file == null) return;
-
-            var ext = System.IO.Path.GetExtension(file.Name).ToLowerInvariant();
-
-            // Dossier temporaire
-            var tempDir = System.IO.Path.Combine("./wwwroot", "temp");
-            if (!System.IO.Directory.Exists(tempDir))
-                System.IO.Directory.CreateDirectory(tempDir);
-
-            // Nom unique
-            var fileName = $"{Guid.NewGuid()}{ext}";
-            var tempPath = System.IO.Path.Combine(tempDir, fileName);
-
-            using var stream = System.IO.File.Create(tempPath);
-            await file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024).CopyToAsync(stream);
-
-            // Stocke le chemin relatif
-            Value = $"temp/{fileName}";
-            await ValueChanged.InvokeAsync(Value);
-        }
-
         // ------------------- champion-square-portrait-image -------------------
         private async Task OpenSelector()
         {
@@ -430,10 +410,9 @@ namespace OSL_UI.Style
             bool sameChampion = _selectedChampion?.Name == champ?.Name;
             _selectedChampion = champ;
 
-            if (champ != null)
+            if (champ != null && OnChampionSelected.HasDelegate)
             {
-                if (OnChampionSelected.HasDelegate)
-                    await OnChampionSelected.InvokeAsync(champ);
+                await OnChampionSelected.InvokeAsync(champ);
             }
 
             if (sameChampion)
@@ -555,34 +534,16 @@ namespace OSL_UI.Style
         /// <returns></returns>
         private async Task OnFileSelected(InputFileChangeEventArgs e)
         {
-            var file = e.File;
-            if (file == null) return;
-
-            var allowedExt = new[] { ".png", ".jpg", ".jpeg", ".webp" };
-            var ext = System.IO.Path.GetExtension(file.Name).ToLowerInvariant();
-            if (!allowedExt.Contains(ext)) return;
-
-            var uploads = System.IO.Path.Combine("./wwwroot", "data/backgrounds");
-            if (!System.IO.Directory.Exists(uploads))
-                System.IO.Directory.CreateDirectory(uploads);
-
-            //OSL_Utils.File.Write(System.IO.Path.Combine(uploads, file.Name), await file.GetBytesAsync());
-
-            var fileName = file.Name;
-            var filePath = System.IO.Path.Combine(uploads, fileName);
-
-            try
+            // The image goes straight to the folder of the backgrounds, under a new unique name (nothing is overwritten)
+            ImageUploadResult result = await Images.SaveAsync(e.File, "data/backgrounds", ImageFormats.Raster);
+            if (!result.Success)
             {
-                using var stream = System.IO.File.Create(filePath);
-                await file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024).CopyToAsync(stream);
+                Snackbar.Add(result.Error!, Severity.Warning);
+                return;
+            }
 
-                _bgImageUrl = $"data/backgrounds/{fileName}";
-                await UpdateBackground();
-            }
-            catch
-            {
-                // Optional: log error
-            }
+            _bgImageUrl = result.Path!;
+            await UpdateBackground();
         }
 
         /// <summary>

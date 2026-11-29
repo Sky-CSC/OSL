@@ -1,5 +1,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using MudBlazor
+@using OSL_UI.Images
+@inject IImageStore Images
 
 @* ---------------- Image picker: thumbnail + choose / remove, without showing the file path ---------------- *@
 <div class="osl-imgpick">
@@ -46,9 +48,6 @@
 </style>
 
 @code {
-    private static readonly string[] AllowedExtensions = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"];
-    private const long MaxSize = 10 * 1024 * 1024;
-
     /// <summary>What the image is (shown above the buttons)</summary>
     [Parameter] public string Label { get; set; } = "Image";
 
@@ -67,31 +66,16 @@
     private async Task OnFileChanged(InputFileChangeEventArgs e)
     {
         _error = null;
-        IBrowserFile file = e.File;
 
-        string extension = System.IO.Path.GetExtension(file.Name).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(extension))
+        // The image waits in the temp folder: it goes to its final folder when the owner (a team for example) is saved
+        ImageUploadResult result = await Images.StageAsync(e.File);
+        if (!result.Success)
         {
-            _error = "Unsupported format.";
-            return;
-        }
-        if (file.Size > MaxSize)
-        {
-            _error = "Image too large (10 MB max).";
+            _error = result.Error;
             return;
         }
 
-        // Temporary folder: the file is copied next to the team file when the team is saved
-        string tempDirectory = System.IO.Path.Combine("./wwwroot", "temp");
-        System.IO.Directory.CreateDirectory(tempDirectory);
-
-        string fileName = $"{Guid.NewGuid()}{extension}";
-        await using (System.IO.FileStream stream = System.IO.File.Create(System.IO.Path.Combine(tempDirectory, fileName)))
-        {
-            await file.OpenReadStream(MaxSize).CopyToAsync(stream);
-        }
-
-        Value = $"temp/{fileName}";
+        Value = result.Path!;
         await ValueChanged.InvokeAsync(Value);
     }
 

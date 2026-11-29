@@ -1,49 +1,52 @@
 @using MudBlazor
 
-@* ---------------- Color picker component ---------------- *@
-<div class="d-flex align-items-center my-2" style="gap:8px; display:flex; align-items:center;">
-    <MudText Typo="Typo.body1">@Label</MudText>
+@* ---------------- Color picker component: a small swatch, the code of the color (can be typed), and a popover to change it ---------------- *@
+<div style="display:flex; align-items:center; gap:8px; min-height:30px;">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <MudText Typo="Typo.caption">@Label</MudText>
+    }
 
-    @* ---------------- Button display color and for display color picker ---------------- *@
-    <MudButton Variant="Variant.Filled"
-               Style="@($"background:{CssColor}; min-width:36px; height:36px; border-radius:6px; border:2px solid #ffffff;")"
-               OnClick="TogglePicker">
-    </MudButton>
+    @* ---------------- Swatch: shows the color and opens the color picker ---------------- *@
+    <button type="button"
+            title="Change the color"
+            aria-label="Change the color"
+            @onclick="TogglePicker"
+            style="@($"background:{CssColor}; width:28px; height:28px; flex:none; padding:0; border-radius:6px; border:1px solid var(--mud-palette-lines-inputs); cursor:pointer;")"></button>
 
     @* ---------------- Color picker ---------------- *@
     <MudPopover Open="@_open"
                 AnchorOrigin="Origin.BottomCenter"
                 TransformOrigin="Origin.TopCenter"
-                Elevation="8"
-                >
-        <MudPaper Class="p-2">
-            <MudItem md="12" Class="d-flex justify-center">
-                <MudColorPicker Value="@Value"
-                                ValueChanged="OnPickerValueChanged"
-                                DisableAlpha="false"
-                                PickerVariant="PickerVariant.Static"
-                                ShowToolbar="true"
-                                ShowAlpha="true"
-                                ShowColorField="true"
-                                ShowPreview="true"
-                                ShowSliders="true"
-                                ShowInputs="true"
-                                ShowModeSwitch="true"
-                                ColorPickerMode="ColorPickerMode.HEX" />
-            </MudItem>
-
-            @* Close button *@
-            <MudStack Row="false" Spacing="1" Class="mt-2">
-                <MudButton Variant="Variant.Text" OnClick="() => _open = false">Close</MudButton>
-            </MudStack>
+                Elevation="8">
+        <MudPaper Class="pa-2">
+            <MudColorPicker Value="@Value"
+                            ValueChanged="OnPickerValueChanged"
+                            DisableAlpha="false"
+                            PickerVariant="PickerVariant.Static"
+                            ShowToolbar="false"
+                            ShowAlpha="true"
+                            ShowColorField="true"
+                            ShowPreview="false"
+                            ShowSliders="true"
+                            ShowInputs="true"
+                            ShowModeSwitch="true"
+                            ColorPickerMode="ColorPickerMode.HEX" />
+            <MudButton Variant="Variant.Text" Size="Size.Small" FullWidth="true" Class="mt-1" OnClick="() => _open = false">Close</MudButton>
         </MudPaper>
     </MudPopover>
 
-    @* ---------------- hexa or rgba code ---------------- *@
-    <MudText Typo="Typo.body2" Class="font-mono" Style="margin-right:2px;">@DisplayCode</MudText>
+    @* ---------------- hexa or rgba code: type a code such as #0b849e or #0b849e80 and leave the field ---------------- *@
+    <input type="text"
+           @key="_codeVersion"
+           value="@DisplayCode"
+           @onchange="OnCodeTyped"
+           aria-label="Color code"
+           spellcheck="false"
+           style="width:@(DisplayCode.Length > 9 ? 150 : 86)px; height:28px; padding:0 6px; font-family:monospace; font-size:0.8rem; color:inherit; background:transparent; border:1px solid var(--mud-palette-lines-inputs); border-radius:6px;" />
 
     @if (!string.IsNullOrWhiteSpace(HelperText))
     {
-        <MudText Typo="Typo.caption" Class="ml-2" Style="color:var(--mud-palette-text-secondary);">@HelperText</MudText>
+        <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary);">@HelperText</MudText>
     }
 </div>
