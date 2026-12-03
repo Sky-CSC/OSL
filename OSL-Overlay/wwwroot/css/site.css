@@ -1,4 +1,4 @@
-.custom-nav-group-gif{
+.custom-nav-group-gif {
     max-width: 640px;
 }
 
@@ -24,3 +24,13 @@
     .custom-nav-group > .mud-nav-link:hover .mud-nav-group-expand-icon {
         color: white;
     }
+
+/* Bold for nav link text to expanded */
+.mud-nav-group > .mud-nav-link > .mud-nav-link-text {
+    font-weight: bold !important;
+}
+
+/* no bold for nav link text to expanded under an previous expanded*/
+.mud-nav-group * .mud-nav-group > .mud-nav-link > .mud-nav-link-text {
+    font-weight: normal !important;
+}
