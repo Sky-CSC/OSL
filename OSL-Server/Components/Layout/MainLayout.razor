@@ -11,15 +11,15 @@
     <MudAppBar Elevation="0" Dense="true" Class="appbar-blur">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
         <MudText Typo="Typo.h5" Class="ml-3">OSL Server</MudText>
+        <MudImage Src="favicon.ico"
+                  Alt="OSL Logo"
+                  Style="height:26px;width:auto;margin:0 10px;" />
         <MudChip T="string"
                  Size="Size.Small"
                  Variant="Variant.Filled"
                  Class="osl-version-chip">
             @_version
         </MudChip>
-        <MudImage Src="favicon.ico"
-                  Alt="OSL Logo"
-                  Style="height:26px;width:auto;margin:0 10px;" />
         <WebSocketStatusChip />
         <LeagueClientStatusChip />
         <MudSpacer />
