@@ -4,3 +4,13 @@
     text-transform: none !important;
     font-weight: 600;
 }
+
+/* Bold for nav link text to expanded */
+.mud-nav-group > .mud-nav-link > .mud-nav-link-text {
+    font-weight: bold !important;
+}
+
+/* no bold for nav link text to expanded under an previous expanded*/
+.mud-nav-group * .mud-nav-group > .mud-nav-link > .mud-nav-link-text {
+    font-weight: normal !important;
+}
