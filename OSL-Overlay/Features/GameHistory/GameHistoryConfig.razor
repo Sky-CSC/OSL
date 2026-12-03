@@ -1,0 +1,169 @@
+@page "/config/gamehistory"
+@using System.Globalization
+@using OSL_Overlay.Features.GameHistory.Data
+@inherits OverlayView
+@inject GameHistoryService History
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* ---------------- Game history ---------------- *@
+<PageTitle>OSL-Overlay - Game history</PageTitle>
+
+@{
+    // Snapshot: read once per render
+    IReadOnlyList<GameHistoryEntry> entries = History.Entries;
+}
+
+<PageHeader Title="Game history" Subtitle="Game ids received from OSL-Server or entered by hand. They are kept when the application is closed.">
+    <Actions>
+        <MudButton OnClick="CleanAsync" Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteSweep"
+                   Disabled="@(entries.Count == 0)">
+            Clean
+        </MudButton>
+    </Actions>
+</PageHeader>
+
+@* ---------------- Add an id by hand ---------------- *@
+<SectionCard Title="Add a game id" Caption="The id is saved with the current date and time.">
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Start">
+        <MudTextField T="string" Label="Game id" Placeholder="7550999924" HelperText="Just the id, without the region prefix"
+                      Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Style="max-width:260px;"
+                      Error="@(_idGame.Length > 0 && !IsValidId)"
+                      ErrorText="The id is only digits"
+                      OnKeyDown="OnKeyDownAsync"
+                      @bind-Value="_idGame" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddBox"
+                   Disabled="@(!IsValidId)"
+                   OnClick="AddAsync">
+            Add
+        </MudButton>
+    </MudStack>
+</SectionCard>
+
+@* ---------------- History ---------------- *@
+<SectionCard Title="History" Caption="@($"{entries.Count} game id(s), the most recent first.")">
+    @if (entries.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">No game id yet. The ids received from OSL-Server or added above appear here.</MudText>
+    }
+    else
+    {
+        <MudTable T="GameHistoryEntry" Items="@entries" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Xs">
+            <HeaderContent>
+                <MudTh>Game id</MudTh>
+                <MudTh>Information</MudTh>
+                <MudTh>Date and time</MudTh>
+                <MudTh>Source</MudTh>
+                <MudTh Style="width:1%; white-space:nowrap;">Actions</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Game id"><b>@context.GameId</b></MudTd>
+                <MudTd DataLabel="Information">
+                    @* Saved when the field loses the focus or when Enter is pressed *@
+                    <MudTextField T="string" Value="@context.Information"
+                                  ValueChanged="@(v => UpdateInformation(context.GameId, v))"
+                                  Placeholder="Add a note..."
+                                  Variant="Variant.Text" Margin="Margin.Dense"
+                                  MaxLength="GameHistoryService.MaxInformationLength"
+                                  Style="min-width:240px;" />
+                </MudTd>
+                <MudTd DataLabel="Date and time">@context.RecordedAt.LocalDateTime.ToString("dddd dd MMMM yyy HH:mm:ss", CultureInfo.GetCultureInfo("en-US"))</MudTd>
+                <MudTd DataLabel="Source">
+                    @if (context.Source == GameHistorySource.Server)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info" Icon="@Icons.Material.Filled.Cloud">Server</MudChip>
+                    }
+                    else
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@Icons.Material.Filled.Edit">Manual</MudChip>
+                    }
+                </MudTd>
+                <MudTd DataLabel="Actions">
+                    <MudTooltip Text="Copy the id">
+                        <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" Size="Size.Small"
+                                       OnClick="() => CopyAsync(context.GameId)" />
+                    </MudTooltip>
+                    <MudTooltip Text="Delete this id">
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                       OnClick="() => Remove(context.GameId)" />
+                    </MudTooltip>
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
+            </PagerContent>
+        </MudTable>
+    }
+</SectionCard>
+
+@code {
+    private string _idGame = string.Empty;
+
+    private bool IsValidId => long.TryParse(_idGame, out long id) && id > 0;
+
+    protected override IEnumerable<IChangeNotifier> Sources => [History];
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+            await AddAsync();
+    }
+
+    private Task AddAsync()
+    {
+        if (!long.TryParse(_idGame, out long id) || id <= 0)
+            return Task.CompletedTask;
+
+        if (History.Record(id, GameHistorySource.Manual))
+        {
+            _idGame = string.Empty;
+            Snackbar.Add($"Game id {id} added to the history", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add($"Game id {id} is already in the history", Severity.Info);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void UpdateInformation(long gameId, string? information)
+    {
+        History.UpdateInformation(gameId, information);
+    }
+
+    private void Remove(long gameId)
+    {
+        History.Remove(gameId);
+    }
+
+    private async Task CopyAsync(long gameId)
+    {
+        bool copied = await JS.InvokeAsync<bool>("copyText", gameId.ToString());
+        if (copied)
+            Snackbar.Add("Game id copied to the clipboard", Severity.Success);
+        else
+            Snackbar.Add("Unable to copy the game id.", Severity.Error);
+    }
+
+    private async Task CleanAsync()
+    {
+        int count = History.Entries.Count;
+        if (count == 0)
+            return;
+
+        bool? confirmed = await DialogService.ShowMessageBoxAsync(
+            "Clean the history",
+            $"Delete the {count} game id(s) of the history? This cannot be undone.",
+            yesText: "Delete all",
+            cancelText: "Cancel");
+
+        if (confirmed == true)
+        {
+            int removed = History.Clear();
+            Snackbar.Add($"{removed} game id(s) deleted", Severity.Success);
+        }
+    }
+}

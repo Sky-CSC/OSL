@@ -1,4 +1,5 @@
 using OSL_CDragon;
+using OSL_Overlay.Features.GameHistory.Data;
 using OSL_Overlay.Infrastructure;
 using OSL_Overlay.Infrastructure.Server;
 using OSL_RGDP.WebSocketResponse;
@@ -14,6 +15,7 @@ namespace OSL_Overlay.Features.Fearless.Data
     {
         private readonly WebSocketClient _client;
         private readonly CDragon _cdragon;
+        private readonly GameHistoryService _history;
         private readonly object _lock = new();
 
         // The list is replaced at each change, never modified: a page that reads it is not disturbed by the WebSocket thread.
@@ -27,10 +29,11 @@ namespace OSL_Overlay.Features.Fearless.Data
         /// <inheritdoc />
         public event Action? OnChange;
 
-        public FearlessDataService(WebSocketClient client, CDragon cdragon)
+        public FearlessDataService(WebSocketClient client, CDragon cdragon, GameHistoryService history)
         {
             _client = client;
             _cdragon = cdragon;
+            _history = history;
             // Assets are downloaded in the background: the images drawn before are empty, so the views must render again.
             _cdragon.Updated += () => OnChange?.Invoke();
         }
@@ -47,6 +50,8 @@ namespace OSL_Overlay.Features.Fearless.Data
         /// <param name="index">Index of the game (0 = first game)</param>
         public async Task RequestMatchAsync(long matchId, int index)
         {
+            // The id entered by hand is kept even if OSL-Server does not answer
+            _history.Record(matchId, GameHistorySource.Manual);
             FearlessMatchId fearlessMatchId = new(matchId, index);
             await _client.SendAsync(MessageTypes.FearlessGameMatch, fearlessMatchId);
         }

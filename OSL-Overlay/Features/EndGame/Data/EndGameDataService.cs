@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using OSL_CDragon;
+using OSL_Overlay.Features.GameHistory.Data;
 using OSL_Overlay.Infrastructure;
 using OSL_Overlay.Infrastructure.Server;
 using OSL_Overlay.Shared.Models;
@@ -24,6 +25,7 @@ namespace OSL_Overlay.Features.EndGame.Data
 
         private readonly WebSocketClient _client;
         private readonly CDragon _cdragon;
+        private readonly GameHistoryService _history;
         private readonly object _lock = new();
         private readonly Dictionary<string, PropertyInfo> _propertyCache = new();
 
@@ -48,10 +50,11 @@ namespace OSL_Overlay.Features.EndGame.Data
         /// <inheritdoc />
         public event Action? OnChange;
 
-        public EndGameDataService(WebSocketClient client, CDragon cdragon)
+        public EndGameDataService(WebSocketClient client, CDragon cdragon, GameHistoryService history)
         {
             _client = client;
             _cdragon = cdragon;
+            _history = history;
             _data = _working.Clone();
             // Assets are downloaded in the background: the images drawn before are empty, so the views must render again.
             _cdragon.Updated += () => OnChange?.Invoke();
@@ -369,6 +372,8 @@ namespace OSL_Overlay.Features.EndGame.Data
         /// </summary>
         public async Task CustomSetMatch(long matchDtoId)
         {
+            // The id entered by hand is kept even if OSL-Server does not answer
+            _history.Record(matchDtoId, GameHistorySource.Manual);
             await _client.SendAsync(MessageTypes.EndGameMatch, matchDtoId);
         }
 

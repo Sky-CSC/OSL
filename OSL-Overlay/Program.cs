@@ -7,6 +7,7 @@ using OSL_Overlay.Features;
 using OSL_Overlay.Features.ChampSelect;
 using OSL_Overlay.Features.EndGame;
 using OSL_Overlay.Features.Fearless;
+using OSL_Overlay.Features.GameHistory;
 using OSL_Overlay.GameFlow.Rune;
 using OSL_Overlay.Infrastructure.Assets;
 using OSL_Overlay.Infrastructure.Server;
@@ -41,6 +42,9 @@ builder.Services.AddHostedService<TempCleanupService>();
 
 // Teams, best of, patch, phase and VS (what the staff enters for the series)
 builder.Services.AddMatchInfo();
+
+// Game history (ids of the games received or entered, kept in a file)
+builder.Services.AddGameHistory();
 
 // Fearless
 builder.Services.AddFearless();
