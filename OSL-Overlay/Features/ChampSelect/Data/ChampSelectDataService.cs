@@ -13,7 +13,7 @@ namespace OSL_Overlay.Features.ChampSelect.Data
     public sealed class ChampSelectDataService : IChangeNotifier
     {
         /// <summary>Session used at the start, so the overlay is not empty before the first real session.</summary>
-        private const string SampleSessionFile = "./DevData/ChampSelect/Session-2.json";
+        private const string SampleSessionFile = "./DevData/ChampSelect/Session.json";
 
         private readonly CDragon _cdragon;
         private readonly object _lock = new();

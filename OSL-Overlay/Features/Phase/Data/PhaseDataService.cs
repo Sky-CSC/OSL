@@ -1,4 +1,5 @@
 using OSL_Overlay.Infrastructure;
+using System.Globalization;
 
 namespace OSL_Overlay.Features.Phase.Data
 {
@@ -16,7 +17,7 @@ namespace OSL_Overlay.Features.Phase.Data
     public sealed class PhaseDataService : IChangeNotifier
     {
         private readonly object _lock = new();
-        private volatile PhaseData _data = new("Swiss Group - Round 1", "2026 OSL 2.1.1", "03 Juill");
+        private volatile PhaseData _data = new("Swiss Group - Round 1", "OSL 2.3.0", DateTime.Now.ToString("dd MMM", CultureInfo.GetCultureInfo("en-US")));
 
         /// <summary>
         /// Current phase. It is a snapshot: it never changes, read it once per render.
